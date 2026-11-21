@@ -140,7 +140,8 @@ class _HistoryViewState extends State<_HistoryView> {
       case SubscriptionHistoryStatus.loadingMore:
         final items = switch (_filter) {
           _HistoryFilter.all => state.items,
-          _HistoryFilter.active => state.items.where((s) => s.isActive).toList(),
+          _HistoryFilter.active =>
+            state.items.where((s) => s.isActive).toList(),
           _HistoryFilter.expired =>
             state.items.where((s) => !s.isActive).toList(),
         };

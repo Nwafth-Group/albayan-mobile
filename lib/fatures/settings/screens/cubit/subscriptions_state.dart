@@ -13,12 +13,17 @@ class SubscriptionsState extends Equatable {
   final bool isPurchasing;
   final String? error;
 
+  /// iOS only: plan id → the App Store's localized price ("SAR 19.99"),
+  /// which must be shown instead of the backend price.
+  final Map<String, String> storePrices;
+
   const SubscriptionsState({
     this.status = SubscriptionsStatus.initial,
     this.current,
     this.plans = const [],
     this.isPurchasing = false,
     this.error,
+    this.storePrices = const {},
   });
 
   /// The plan the current subscription belongs to, if it's still offered.
@@ -38,6 +43,7 @@ class SubscriptionsState extends Equatable {
     List<SubscriptionPlanModel>? plans,
     bool? isPurchasing,
     String? error,
+    Map<String, String>? storePrices,
   }) {
     return SubscriptionsState(
       status: status ?? this.status,
@@ -45,9 +51,17 @@ class SubscriptionsState extends Equatable {
       plans: plans ?? this.plans,
       isPurchasing: isPurchasing ?? this.isPurchasing,
       error: error,
+      storePrices: storePrices ?? this.storePrices,
     );
   }
 
   @override
-  List<Object?> get props => [status, current, plans, isPurchasing, error];
+  List<Object?> get props => [
+    status,
+    current,
+    plans,
+    isPurchasing,
+    error,
+    storePrices,
+  ];
 }

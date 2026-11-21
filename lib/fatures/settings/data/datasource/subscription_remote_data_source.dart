@@ -46,7 +46,9 @@ class SubscriptionRemoteDataSourceImpl implements SubscriptionRemoteDataSource {
     if (data is! List) return const [];
     return data
         .whereType<Map<String, dynamic>>()
-        .map((j) => SubscriptionPlanModel.fromJson(j, languageCode: languageCode))
+        .map(
+          (j) => SubscriptionPlanModel.fromJson(j, languageCode: languageCode),
+        )
         .toList();
   }
 

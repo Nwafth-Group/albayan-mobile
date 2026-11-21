@@ -18,6 +18,7 @@ import '../../../utils/helpers.dart';
 import '../../../widgets/custom_button.dart';
 import '../../../widgets/empty_state.dart';
 import '../../../widgets/loading_widget.dart';
+import '../data/datasource/app_store_purchase_service.dart';
 import '../data/datasource/subscription_remote_data_source.dart';
 import '../data/models/subscription_model.dart';
 import 'cubit/subscriptions_cubit.dart';
@@ -48,6 +49,15 @@ class _SubscriptionsView extends StatelessWidget {
   /// Store subscriptions are cancelled / changed from the store's own
   /// account page.
   Future<void> _manage() async {
+    if (AppStorePurchaseService.isSupported) {
+      try {
+        // Apple's in-app manage sheet (iOS 15+); it closes back into the app.
+        await AppStorePurchaseService.instance.showManageSubscriptions();
+        return;
+      } catch (_) {
+        // Fall through to the App Store account page.
+      }
+    }
     final Uri? url;
     if (!kIsWeb && Platform.isIOS) {
       url = Uri.parse('https://apps.apple.com/account/subscriptions');
@@ -135,7 +145,9 @@ class _SubscriptionsView extends StatelessWidget {
           bottomNavigationBar: !loaded
               ? null
               : current?.isActive == true &&
-                    FeatureFlags.manageSubscriptionEnabled
+                    FeatureFlags.manageSubscriptionEnabled &&
+                    AppStorePurchaseService.isSupported &&
+                    current?.platform == 'ios'
               ? SettingsButtonPair(
                   secondaryText: AppStrings.subUpgrade.tr(),
                   primaryText: AppStrings.manageSubscription.tr(),

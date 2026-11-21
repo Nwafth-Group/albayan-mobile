@@ -582,5 +582,11 @@
   "category_items_added": "Added to category",
   "category_item_removed": "Removed from category",
   "share_book": "Share this book",
-  "isbn": "ISBN"
+  "isbn": "ISBN",
+  "store_unavailable": "The App Store is not available right now. Please try again later.",
+  "store_product_not_found": "This plan is not available on the App Store yet.",
+  "purchase_pending": "Your purchase is awaiting approval. It will be activated once approved.",
+  "purchases_restored": "Your purchases have been restored.",
+  "sub_auto_renew_notice": "Payment is charged to your Apple ID account at confirmation of purchase. The subscription renews automatically unless cancelled at least 24 hours before the end of the current period. You can manage or cancel it in your App Store account settings.",
+  "terms_of_use": "Terms of Use (EULA)"
 }

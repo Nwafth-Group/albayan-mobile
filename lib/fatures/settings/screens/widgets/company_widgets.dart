@@ -180,7 +180,9 @@ class _DetailRow extends StatelessWidget {
             ),
             if (onTap != null)
               Icon(
-                isRtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                isRtl
+                    ? Icons.chevron_left_rounded
+                    : Icons.chevron_right_rounded,
                 color: AppColors.textLight,
                 size: 20,
               ),

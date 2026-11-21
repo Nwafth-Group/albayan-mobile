@@ -18,7 +18,10 @@ import 'package:hugeicons/hugeicons.dart';
 import '../../../utils/api_client.dart';
 import '../../../utils/app_navigator.dart';
 import '../../../utils/constants.dart';
+import '../../../utils/helpers.dart';
 import '../../../utils/shared_pref_helper.dart';
+import '../data/datasource/app_store_purchase_service.dart';
+import 'cubit/subscriptions_cubit.dart' show storeErrorMessage;
 import 'about_us_screen.dart';
 import 'change_language_screen.dart';
 import 'change_password_screen.dart';
@@ -64,13 +67,38 @@ class _SettingsBody extends StatelessWidget {
     }
   }
 
+  /// iOS: re-sends the Apple ID's active App Store subscriptions to the
+  /// backend (new device / reinstall). Elsewhere there's nothing to restore.
   Future<void> _restorePurchases(BuildContext context) async {
-    // TODO(api): call the restore-purchases endpoint (store receipts) once
-    // it exists; until then there is never anything to restore.
+    var restoredAny = false;
+    if (AppStorePurchaseService.isSupported) {
+      final languageCode = context.locale.languageCode;
+      Helpers.showLoadingDialog(context);
+      try {
+        final restored = await AppStorePurchaseService.instance
+            .restore(languageCode: languageCode)
+            .whenComplete(() {
+              if (context.mounted) Helpers.hideLoadingDialog(context);
+            });
+        restoredAny = restored.isNotEmpty;
+      } on StorePurchaseException catch (e) {
+        final message = storeErrorMessage(e);
+        if (message != null) Helpers.showError(message);
+        return;
+      } catch (e) {
+        Helpers.showError(e.toString());
+        return;
+      }
+    }
+    if (!context.mounted) return;
     final backHome = await showSettingsSheet(
       context,
       title: AppStrings.restorePurchases.tr(),
-      message: AppStrings.noPurchasesRestored.tr(),
+      message:
+          (restoredAny
+                  ? AppStrings.purchasesRestored
+                  : AppStrings.noPurchasesRestored)
+              .tr(),
       primaryText: AppStrings.backToHome.tr(),
     );
     if (backHome == true) onBack?.call();

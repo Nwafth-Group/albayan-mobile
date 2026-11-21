@@ -1,4 +1,5 @@
 import 'package:albayan/fatures/onboarding/screens/splash_screen.dart';
+import 'package:albayan/fatures/settings/data/datasource/app_store_purchase_service.dart';
 import 'package:albayan/utils/app_navigator.dart';
 import 'package:albayan/utils/constants.dart';
 import 'package:albayan/utils/shared_pref_helper.dart';
@@ -9,7 +10,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'firebase_options.dart';
 
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
@@ -17,9 +17,7 @@ void main() async {
   // ── Initialize SharedPreferences before runApp ────────────────
   final prefs = await SharedPreferences.getInstance();
   SharedPrefHelper.init(prefs);
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // ── Restore the cached language (onboarding / settings) ───────
   const supportedLocales = [Locale('en'), Locale('ar')];
@@ -28,6 +26,9 @@ void main() async {
       .where((l) => l.languageCode == savedLng)
       .firstOrNull;
   if (startLocale != null) lang = startLocale.languageCode;
+
+  // ── App Store subscriptions: deliver transactions left unfinished ──
+  AppStorePurchaseService.instance.init();
 
   runApp(
     EasyLocalization(
@@ -63,9 +64,7 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         fontFamily: 'Rubik',
         scaffoldBackgroundColor: AppColors.background,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: AppColors.background,
-        ),
+        appBarTheme: const AppBarTheme(backgroundColor: AppColors.background),
       ),
 
       home: const SplashScreen(),

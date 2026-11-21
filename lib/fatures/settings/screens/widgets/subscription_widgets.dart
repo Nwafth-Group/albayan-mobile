@@ -8,10 +8,14 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../utils/app_navigator.dart';
 import '../../../../utils/constants.dart';
 import '../../../../widgets/custom_button.dart';
+import '../../data/datasource/app_store_purchase_service.dart';
 import '../../data/models/subscription_model.dart';
+import '../privacy_policy_screen.dart';
 import '../cubit/subscriptions_cubit.dart';
 import 'settings_widgets.dart';
 
@@ -97,7 +101,10 @@ List<PlanFeature> subscriptionFeatures(UserSubscriptionModel sub) => [
       namedArgs: {'count': '${sub.coveredIssueCount}'},
     ),
   ),
-  PlanFeature(AppStrings.subFeatureArchive.tr(), included: sub.hasArchiveAccess),
+  PlanFeature(
+    AppStrings.subFeatureArchive.tr(),
+    included: sub.hasArchiveAccess,
+  ),
   PlanFeature(AppStrings.subFeatureAutoRenew.tr(), included: sub.isAutoRenew),
 ];
 
@@ -109,6 +116,10 @@ List<PlanFeature> subscriptionFeatures(UserSubscriptionModel sub) => [
 class SubscriptionPlanCard extends StatelessWidget {
   final num? price;
   final String? currency;
+
+  /// A ready-formatted price (the App Store's localized price on iOS);
+  /// takes precedence over [price] / [currency].
+  final String? priceLabel;
   final String period;
 
   /// Shown instead of the price when it's unknown.
@@ -123,6 +134,7 @@ class SubscriptionPlanCard extends StatelessWidget {
     super.key,
     required this.price,
     this.currency,
+    this.priceLabel,
     required this.period,
     this.title,
     required this.features,
@@ -153,12 +165,13 @@ class SubscriptionPlanCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  price != null
-                      ? '${subscriptionCurrency(currency)} ${amount.format(price)}'
-                      : (title ?? ''),
+                  priceLabel ??
+                      (price != null
+                          ? '${subscriptionCurrency(currency)} ${amount.format(price)}'
+                          : (title ?? '')),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: price != null ? 22 : 16,
+                    fontSize: priceLabel != null || price != null ? 22 : 16,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
@@ -296,8 +309,18 @@ class _UpgradePlanSheetState extends State<_UpgradePlanSheet> {
   String? _selectedId;
 
   Future<void> _purchase(SubscriptionPlanModel plan) async {
-    final ok = await context.read<SubscriptionsCubit>().purchase(plan);
-    if (!ok || !mounted) return;
+    final cubit = context.read<SubscriptionsCubit>();
+    final ok = await cubit.purchase(plan);
+    if (!mounted) return;
+    if (!ok) {
+      final error = cubit.state.error;
+      if (AppStorePurchaseService.isSupported && error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error), backgroundColor: AppColors.error),
+        );
+      }
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(AppStrings.subPurchaseSuccess.tr()),
@@ -405,6 +428,7 @@ class _UpgradePlanSheetState extends State<_UpgradePlanSheet> {
                                 child: SubscriptionPlanCard(
                                   price: plan.price,
                                   currency: plan.currency,
+                                  priceLabel: state.storePrices[plan.id],
                                   period: subscriptionDurationLabel(
                                     plan.duration,
                                     plan.durationMonths,
@@ -445,11 +469,62 @@ class _UpgradePlanSheetState extends State<_UpgradePlanSheet> {
                       ),
                     ),
                   ),
+                  if (AppStorePurchaseService.isSupported)
+                    const _AppStoreTermsFooter(),
                 ],
               );
             },
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Auto-renewal disclosure plus Terms of Use / Privacy Policy links, which
+/// App Review requires next to the subscribe button (guideline 3.1.2).
+class _AppStoreTermsFooter extends StatelessWidget {
+  const _AppStoreTermsFooter();
+
+  @override
+  Widget build(BuildContext context) {
+    const linkStyle = TextStyle(
+      fontSize: 11,
+      color: AppColors.primary,
+      decoration: TextDecoration.underline,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+      child: Column(
+        children: [
+          Text(
+            AppStrings.subAutoRenewNotice.tr(),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 10,
+              color: AppColors.textSecondary,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 16,
+            children: [
+              GestureDetector(
+                onTap: () => launchUrl(
+                  Uri.parse(appleStandardEulaUrl),
+                  mode: LaunchMode.externalApplication,
+                ),
+                child: Text(AppStrings.termsOfUse.tr(), style: linkStyle),
+              ),
+              GestureDetector(
+                onTap: () => AppNavigator.push(const PrivacyPolicyScreen()),
+                child: Text(AppStrings.privacyPolicy.tr(), style: linkStyle),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

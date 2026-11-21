@@ -144,10 +144,7 @@ class _InvoiceBody extends StatelessWidget {
                             order.customerAddress!,
                           ),
                         if (order.customerMobile != null)
-                          (
-                            AppStrings.mobileNumber.tr(),
-                            order.customerMobile!,
-                          ),
+                          (AppStrings.mobileNumber.tr(), order.customerMobile!),
                       ],
                     ),
                   ),

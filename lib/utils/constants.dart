@@ -19,11 +19,17 @@ class SocialAuthConfig {
 
 // Feature switches
 class FeatureFlags {
-  /// "Manage Subscription" on My Subscriptions (opens the App Store /
-  /// Play subscriptions page). Hidden until subscriptions are sold through
-  /// Apple in-app purchases — set to true to show it again.
-  static const bool manageSubscriptionEnabled = false;
+  /// "Manage Subscription" on My Subscriptions (Apple's manage-subscription
+  /// sheet). Only shown on iOS for subscriptions bought through the App
+  /// Store — set to false to hide it.
+  static const bool manageSubscriptionEnabled = true;
 }
+
+/// Apple's standard licensed-application EULA — linked from the
+/// subscription sheet (App Review guideline 3.1.2). Replace with your own
+/// EULA URL if you upload a custom one in App Store Connect.
+const String appleStandardEulaUrl =
+    'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
 // API Constants
 class ApiConstants {
@@ -344,8 +350,7 @@ class AppStrings {
   static const String validationPasswordRequired =
       'validation_password_required';
   static const String validationPasswordMin = 'validation_password_min';
-  static const String validationPasswordLetter =
-      'validation_password_letter';
+  static const String validationPasswordLetter = 'validation_password_letter';
   static const String validationConfirmPasswordRequired =
       'validation_confirm_password_required';
   static const String validationPasswordMismatch =
@@ -611,7 +616,8 @@ class AppStrings {
   static const String libraryNoDocuments = 'library_no_documents';
   static const String libraryAddDocumentsTitle = 'library_add_documents_title';
   static const String libraryChooseFromPhone = 'library_choose_from_phone';
-  static const String libraryDocumentTitleLabel = 'library_document_title_label';
+  static const String libraryDocumentTitleLabel =
+      'library_document_title_label';
   static const String libraryDocumentTitleHint = 'library_document_title_hint';
   static const String libraryUpload = 'library_upload';
   static const String libraryDocumentUploaded = 'library_document_uploaded';
@@ -646,7 +652,8 @@ class AppStrings {
   static const String mySubscriptions = 'my_subscriptions';
   static const String myOrder = 'my_order';
   static const String settingsArchive = 'settings_archive';
-  static const String archiveYearLabel = 'archive_year_label'; // "{h} H / {g} G"
+  static const String archiveYearLabel =
+      'archive_year_label'; // "{h} H / {g} G"
   static const String noArchiveYears = 'no_archive_years';
   static const String restorePurchases = 'restore_purchases';
   static const String redeemGift = 'redeem_gift';
@@ -693,6 +700,12 @@ class AppStrings {
   static const String upgradePlanDesc = 'upgrade_plan_desc';
   static const String subscribeNow = 'subscribe_now';
   static const String subPurchaseSuccess = 'sub_purchase_success';
+  static const String storeUnavailable = 'store_unavailable';
+  static const String storeProductNotFound = 'store_product_not_found';
+  static const String purchasePending = 'purchase_pending';
+  static const String purchasesRestored = 'purchases_restored';
+  static const String subAutoRenewNotice = 'sub_auto_renew_notice';
+  static const String termsOfUse = 'terms_of_use';
   static const String noPlansAvailable = 'no_plans_available';
   static const String viewAllSubscriptions = 'view_all_subscriptions';
   static const String noSubscriptionHistory = 'no_subscription_history';
@@ -799,7 +812,8 @@ class AppStrings {
   static const String errorUnexpected = 'error_unexpected';
   static const String sessionExpired = 'session_expired';
   static const String errorInvalidResponse = 'error_invalid_response';
-  static const String authErrorAppleUnavailable = 'auth_error_apple_unavailable';
+  static const String authErrorAppleUnavailable =
+      'auth_error_apple_unavailable';
   static const String authErrorSocialFailed = 'auth_error_social_failed';
   static const String authErrorAccountDisabled = 'auth_error_account_disabled';
   static const String authErrorAccountExists = 'auth_error_account_exists';

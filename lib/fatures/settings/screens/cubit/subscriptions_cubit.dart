@@ -4,11 +4,14 @@
 
 import 'dart:io';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../utils/constants.dart';
 import '../../../../utils/shared_pref_helper.dart';
+import '../../data/datasource/app_store_purchase_service.dart';
 import '../../data/datasource/subscription_remote_data_source.dart';
 import '../../data/models/subscription_model.dart';
 
@@ -39,10 +42,10 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
 
     // Plans are optional for this page (only the sheet needs them), so a
     // failure there doesn't fail the whole screen.
-    final plansFuture = dataSource
-        .getPlans(languageCode: languageCode)
-        .then<List<SubscriptionPlanModel>?>((p) => p)
-        .catchError((_) => null);
+    final plansFuture = _getPlans().then<List<SubscriptionPlanModel>?>(
+      (p) => p,
+      onError: (_) => null,
+    );
 
     try {
       final current = await dataSource.getCurrent(languageCode: languageCode);
@@ -77,28 +80,67 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
   /// Retries just the plans (for the Upgrade sheet's error state).
   Future<void> loadPlans() async {
     try {
-      final plans = await dataSource.getPlans(languageCode: languageCode);
+      final plans = await _getPlans();
       if (!isClosed) emit(state.copyWith(plans: plans));
     } catch (_) {}
   }
 
+  /// The backend plans. On iOS only plans sold through the App Store are
+  /// offered (App Review 3.1.1), each with Apple's localized price.
+  Future<List<SubscriptionPlanModel>> _getPlans() async {
+    final plans = await dataSource.getPlans(languageCode: languageCode);
+    if (!AppStorePurchaseService.isSupported) return plans;
+
+    final products = await AppStorePurchaseService.instance
+        .loadProducts(plans)
+        .catchError((_) => const <String, Never>{});
+    if (!isClosed) {
+      emit(
+        state.copyWith(
+          storePrices: {
+            for (final p in plans)
+              if (products[p.appleProductId] != null)
+                p.id: products[p.appleProductId]!.price,
+          },
+        ),
+      );
+    }
+    return plans.where((p) => products.containsKey(p.appleProductId)).toList();
+  }
+
   /// Activates [plan]; returns true on success. API errors are already
-  /// surfaced as a snackbar by `ApiService.post`.
+  /// surfaced as a snackbar by `ApiService.post`; App Store errors are
+  /// returned through [SubscriptionsState.error].
+  ///
+  /// On iOS this opens Apple's payment sheet and the backend receives the
+  /// signed StoreKit transaction.
   Future<bool> purchase(SubscriptionPlanModel plan) async {
     if (state.isPurchasing) return false;
     emit(state.copyWith(isPurchasing: true, error: null));
     try {
-      // TODO(iap): pass the StoreKit / Play Billing transaction ids and
-      // receipt once in-app purchases are integrated.
-      await dataSource.purchase(
-        planId: plan.id,
-        platform: _platform,
-        languageCode: languageCode,
-      );
+      if (AppStorePurchaseService.isSupported) {
+        await AppStorePurchaseService.instance.buy(
+          plan,
+          languageCode: languageCode,
+        );
+      } else {
+        // TODO(iap): pass the Play Billing transaction ids and receipt
+        // once Google Play subscriptions are integrated.
+        await dataSource.purchase(
+          planId: plan.id,
+          platform: _platform,
+          languageCode: languageCode,
+        );
+      }
       if (isClosed) return true;
       emit(state.copyWith(isPurchasing: false));
       await refresh();
       return true;
+    } on StorePurchaseException catch (e) {
+      if (!isClosed) {
+        emit(state.copyWith(isPurchasing: false, error: storeErrorMessage(e)));
+      }
+      return false;
     } catch (e) {
       if (!isClosed) {
         emit(state.copyWith(isPurchasing: false, error: e.toString()));
@@ -129,3 +171,16 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
     );
   }
 }
+
+/// User-facing text for a failed App Store purchase; null when the reader
+/// simply cancelled (nothing to show).
+String? storeErrorMessage(StorePurchaseException e) => switch (e.reason) {
+  StorePurchaseFailure.cancelled || StorePurchaseFailure.serverRejected => null,
+  StorePurchaseFailure.unavailable => AppStrings.storeUnavailable.tr(),
+  StorePurchaseFailure.productNotFound => AppStrings.storeProductNotFound.tr(),
+  StorePurchaseFailure.pending => AppStrings.purchasePending.tr(),
+  StorePurchaseFailure.failed =>
+    (e.message?.trim().isNotEmpty ?? false)
+        ? e.message
+        : AppStrings.somethingWentWrong.tr(),
+};
