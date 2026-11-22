@@ -6,7 +6,8 @@
 // { "id", "order_number", "subtotal", "offer_discount", "coupon_discount",
 //   "tax_rate", "tax_amount", "total_amount", "currency", "payment_method",
 //   "payment_status", "payment_reference", "paid_at", "created_at",
-//   "is_gift", "gift_code", "coupon", "items": [...], "invoice": {...} }
+//   "is_gift", "gift_code", "coupon", "items": [...], "invoice": {...},
+//   "apple_product_id" }   ← `apple_iap` orders only
 
 import 'cart_item_model.dart';
 import 'cart_model.dart';
@@ -230,6 +231,9 @@ class CheckoutOrderModel {
   /// `payment_status` is "Paid" on success. A missing status is treated as
   /// paid (the request itself succeeded); anything else (e.g. "Pending",
   /// "Failed") is not.
+  /// The App Store price tier that pays a pending `apple_iap` order.
+  String? get appleProductId => summary.appleProductId;
+
   bool get isPaid {
     final status = paymentStatus?.toLowerCase();
     return status == null || status == 'paid';

@@ -3,7 +3,10 @@
 // ============================================
 //
 // The `payment_method` value `POST /reader/cart/checkout` expects
-// (`in:apple_pay,google_pay,credit_card,mada,simulated_payment`).
+// (`in:apple_pay,google_pay,credit_card,mada,simulated_payment,apple_iap`).
+//
+// `apple_iap` creates a *pending* order that's paid afterwards through an
+// App Store in-app purchase (see `AppStoreOrderPaymentService`).
 
 enum CartPaymentMethod {
   applePay,
@@ -11,6 +14,7 @@ enum CartPaymentMethod {
   creditCard,
   mada,
   simulatedPayment,
+  appleIap,
 }
 
 extension CartPaymentMethodApiValue on CartPaymentMethod {
@@ -26,6 +30,8 @@ extension CartPaymentMethodApiValue on CartPaymentMethod {
         return 'mada';
       case CartPaymentMethod.simulatedPayment:
         return 'simulated_payment';
+      case CartPaymentMethod.appleIap:
+        return 'apple_iap';
     }
   }
 }

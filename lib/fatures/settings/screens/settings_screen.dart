@@ -20,6 +20,7 @@ import '../../../utils/app_navigator.dart';
 import '../../../utils/constants.dart';
 import '../../../utils/helpers.dart';
 import '../../../utils/shared_pref_helper.dart';
+import '../../cart/data/datasource/app_store_order_payment_service.dart';
 import '../data/datasource/app_store_purchase_service.dart';
 import 'cubit/subscriptions_cubit.dart' show storeErrorMessage;
 import 'about_us_screen.dart';
@@ -68,19 +69,22 @@ class _SettingsBody extends StatelessWidget {
   }
 
   /// iOS: re-sends the Apple ID's active App Store subscriptions to the
-  /// backend (new device / reinstall). Elsewhere there's nothing to restore.
+  /// backend (new device / reinstall), plus any cart-order payment that was
+  /// charged but never confirmed. Elsewhere there's nothing to restore.
   Future<void> _restorePurchases(BuildContext context) async {
     var restoredAny = false;
     if (AppStorePurchaseService.isSupported) {
       final languageCode = context.locale.languageCode;
       Helpers.showLoadingDialog(context);
       try {
-        final restored = await AppStorePurchaseService.instance
-            .restore(languageCode: languageCode)
-            .whenComplete(() {
-              if (context.mounted) Helpers.hideLoadingDialog(context);
-            });
-        restoredAny = restored.isNotEmpty;
+        final results = await Future.wait<List<Object>>([
+          AppStorePurchaseService.instance.restore(languageCode: languageCode),
+          // Cart orders Apple charged but the backend never confirmed.
+          AppStoreOrderPaymentService.instance.retryUnfinished(),
+        ]).whenComplete(() {
+          if (context.mounted) Helpers.hideLoadingDialog(context);
+        });
+        restoredAny = results.any((r) => r.isNotEmpty);
       } on StorePurchaseException catch (e) {
         final message = storeErrorMessage(e);
         if (message != null) Helpers.showError(message);

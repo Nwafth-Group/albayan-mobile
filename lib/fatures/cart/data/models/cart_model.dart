@@ -5,13 +5,19 @@
 // Parses `GET /reader/cart`'s `data`:
 // { "cart_id", "items_count", "items": [...], "coupon",
 //   "summary": { "subtotal", "offer_discount", "coupon_discount",
-//                "tax_rate", "tax_amount", "total_amount", "currency" } }
+//                "tax_rate", "tax_amount", "total_amount", "currency",
+//                "apple_product_id" } }
 
 import 'cart_item_model.dart';
 
 num _parseNum(dynamic v) {
   if (v is num) return v;
   return num.tryParse(v?.toString() ?? '') ?? 0;
+}
+
+String? _nonEmpty(dynamic v) {
+  final s = v?.toString().trim();
+  return (s == null || s.isEmpty) ? null : s;
 }
 
 class CartSummaryModel {
@@ -23,6 +29,10 @@ class CartSummaryModel {
   final num totalAmount;
   final String? currency;
 
+  /// The App Store consumable "price tier" that pays [totalAmount] on iOS
+  /// (`apple_product_id`); null when the backend didn't send one.
+  final String? appleProductId;
+
   const CartSummaryModel({
     this.subtotal = 0,
     this.offerDiscount = 0,
@@ -31,6 +41,7 @@ class CartSummaryModel {
     this.taxAmount = 0,
     this.totalAmount = 0,
     this.currency,
+    this.appleProductId,
   });
 
   static const empty = CartSummaryModel();
@@ -44,6 +55,7 @@ class CartSummaryModel {
       taxAmount: _parseNum(json['tax_amount']),
       totalAmount: _parseNum(json['total_amount']),
       currency: json['currency']?.toString(),
+      appleProductId: _nonEmpty(json['apple_product_id']),
     );
   }
 }

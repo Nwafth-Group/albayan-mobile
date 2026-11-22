@@ -71,6 +71,40 @@ class SharedPrefHelper {
     await _prefs.setBool(_hasLaunchedBefore, true);
   }
 
+  // ── App Store order payments ──────────────────────────────────
+  // The pending `apple_iap` order each price-tier product is paying, so a
+  // transaction re-delivered after a crash/kill can still be matched to its
+  // order (StoreKit's appAccountToken carries it too when it's a UUID).
+  static const String _pendingAppleOrdersKey = 'pending_apple_orders';
+
+  static Map<String, String> _pendingAppleOrders() {
+    try {
+      final raw = _prefs.getString(_pendingAppleOrdersKey);
+      if (raw == null) return {};
+      return (jsonDecode(raw) as Map).map(
+        (k, v) => MapEntry(k.toString(), v.toString()),
+      );
+    } catch (_) {
+      return {};
+    }
+  }
+
+  static Future<void> savePendingAppleOrder(
+    String productId,
+    String orderId,
+  ) async {
+    final map = _pendingAppleOrders()..[productId] = orderId;
+    await _prefs.setString(_pendingAppleOrdersKey, jsonEncode(map));
+  }
+
+  static String? getPendingAppleOrder(String productId) =>
+      _pendingAppleOrders()[productId];
+
+  static Future<void> clearPendingAppleOrder(String productId) async {
+    final map = _pendingAppleOrders()..remove(productId);
+    await _prefs.setString(_pendingAppleOrdersKey, jsonEncode(map));
+  }
+
   // ── Clear ─────────────────────────────────────────────────────
   static Future<void> clearAll() async {
     await _prefs.clear();

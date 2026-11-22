@@ -31,6 +31,18 @@ class FeatureFlags {
 const String appleStandardEulaUrl =
     'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
+/// App Store in-app purchases for cart orders (books, articles, issues,
+/// packages). Each order is paid with one consumable "price tier" product
+/// the backend picks for the order total (`apple_product_id`). Every tier's
+/// product id must start with [orderProductPrefix] — that's how StoreKit
+/// transactions are told apart from subscription ones.
+class AppStoreConfig {
+  static const String orderProductPrefix = 'albayan.order.';
+
+  static bool isOrderProduct(String productId) =>
+      productId.startsWith(orderProductPrefix);
+}
+
 // API Constants
 class ApiConstants {
   static String get baseUrl => 'https://3.70.168.206.nip.io/api/v1';
@@ -138,6 +150,9 @@ class ApiConstants {
   static const String currentSubscription = '/reader/subscriptions/current';
   static const String subscriptionHistory = '/reader/subscriptions/history';
   static const String purchaseSubscription = '/reader/subscriptions/purchase';
+
+  // App Store payment for a pending `apple_iap` order
+  static const String verifyApplePayment = '/reader/payments/apple/verify';
 
   // Policies (?policy_type=terms|privacy|financial)
   static const String policies = '/public/policies';
@@ -543,6 +558,11 @@ class AppStrings {
   static const String invoiceNumber = 'invoice_number';
   static const String paymentReference = 'payment_reference';
   static const String paymentNotCompleted = 'payment_not_completed';
+  static const String storeOrderNotAvailable = 'store_order_not_available';
+  static const String orderPurchasePending = 'order_purchase_pending';
+  static const String orderPaymentRecovered = 'order_payment_recovered';
+  static const String orderPaymentVerifying = 'order_payment_verifying';
+  static const String payWithAppStore = 'pay_with_app_store';
   static const String cartTypeBook = 'cart_type_book';
   static const String cartTypeArticle = 'cart_type_article';
   static const String cartTypeIssue = 'cart_type_issue';

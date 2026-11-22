@@ -1,4 +1,5 @@
 import 'package:albayan/fatures/onboarding/screens/splash_screen.dart';
+import 'package:albayan/fatures/cart/data/datasource/app_store_order_payment_service.dart';
 import 'package:albayan/fatures/settings/data/datasource/app_store_purchase_service.dart';
 import 'package:albayan/utils/app_navigator.dart';
 import 'package:albayan/utils/constants.dart';
@@ -27,8 +28,9 @@ void main() async {
       .firstOrNull;
   if (startLocale != null) lang = startLocale.languageCode;
 
-  // ── App Store subscriptions: deliver transactions left unfinished ──
-  AppStorePurchaseService.instance.init();
+  // ── App Store purchases: deliver transactions left unfinished ──
+  AppStorePurchaseService.instance.init(); // subscriptions
+  AppStoreOrderPaymentService.instance.init(); // cart orders
 
   runApp(
     EasyLocalization(

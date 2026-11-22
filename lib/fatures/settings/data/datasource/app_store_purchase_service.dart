@@ -203,9 +203,14 @@ class AppStorePurchaseService {
   Future<void> _inFlight = Future.value();
 
   void _onPurchases(List<PurchaseDetails> purchases) {
+    // Cart-order price tiers are handled by `AppStoreOrderPaymentService`.
+    final mine = purchases
+        .where((p) => !AppStoreConfig.isOrderProduct(p.productID))
+        .toList();
+    if (mine.isEmpty) return;
     // Handle batches one at a time so a restore can await all of them.
     _inFlight = _inFlight.then((_) async {
-      for (final p in purchases) {
+      for (final p in mine) {
         try {
           await _handle(p);
         } catch (e) {

@@ -43,6 +43,19 @@ abstract class CartRemoteDataSource {
   /// body: { "payment_method": "apple_pay|google_pay|credit_card|mada|simulated_payment" }
   /// Returns the created order (with its invoice).
   Future<CheckoutOrderModel> checkout(CartPaymentMethod paymentMethod);
+
+  /// POST /reader/payments/apple/verify
+  /// body: { "order_id", "platform": "ios", "provider_transaction_id",
+  ///         "original_transaction_id", "product_id", "receipt_data" }
+  /// Sends the App Store transaction (StoreKit 2 JWS) that paid a pending
+  /// `apple_iap` order. Returns the order, now paid.
+  Future<CheckoutOrderModel> verifyApplePayment({
+    required String? orderId,
+    required String productId,
+    required String? transactionId,
+    required String? originalTransactionId,
+    required String receiptData,
+  });
 }
 
 class CartRemoteDataSourceImpl implements CartRemoteDataSource {
@@ -134,6 +147,37 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
     // A 200 without an order body still means the order went through.
     return const CheckoutOrderModel(
       id: '',
+      orderNumber: '',
+      summary: CartSummaryModel.empty,
+    );
+  }
+
+  @override
+  Future<CheckoutOrderModel> verifyApplePayment({
+    required String? orderId,
+    required String productId,
+    required String? transactionId,
+    required String? originalTransactionId,
+    required String receiptData,
+  }) async {
+    final response = await _api.post(
+      ApiConstants.verifyApplePayment,
+      data: {
+        'order_id': ?orderId,
+        'platform': 'ios',
+        'provider_transaction_id': ?transactionId,
+        'original_transaction_id': ?originalTransactionId,
+        'product_id': productId,
+        'receipt_data': receiptData,
+      },
+    );
+    CartEvents.notifyChanged();
+    final data = response['data'];
+    if (data is Map<String, dynamic>) {
+      return CheckoutOrderModel.fromJson(data);
+    }
+    return CheckoutOrderModel(
+      id: orderId ?? '',
       orderNumber: '',
       summary: CartSummaryModel.empty,
     );

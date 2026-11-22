@@ -4,16 +4,21 @@
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 
 import '../../../utils/api_client.dart';
 import '../../../utils/app_navigator.dart';
 import '../../../utils/constants.dart';
 import '../../../utils/helpers.dart';
 import '../../../widgets/custom_button.dart';
+import '../../settings/data/datasource/app_store_purchase_service.dart'
+    show StorePurchaseException, StorePurchaseFailure;
+import '../data/datasource/app_store_order_payment_service.dart';
 import '../data/datasource/cart_remote_data_source.dart';
 import '../data/models/cart_item_model.dart';
 import '../data/models/cart_model.dart';
 import '../data/models/cart_payment_method.dart';
+import '../data/models/checkout_order_model.dart';
 import 'payment_success_screen.dart';
 import 'widgets/cart_item_card.dart';
 import 'widgets/order_summary_card.dart';
@@ -46,9 +51,34 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
 
   bool _isCheckingOut = false;
 
+  /// iOS: the App Store price tier for this cart, for showing Apple's
+  /// localized price — what the reader is actually charged — on the button.
+  ProductDetails? _storeProduct;
+
+  static bool get _useAppStore => AppStoreOrderPaymentService.isSupported;
+
+  @override
+  void initState() {
+    super.initState();
+    final productId = widget.summary.appleProductId;
+    if (_useAppStore && productId != null) {
+      AppStoreOrderPaymentService.instance
+          .loadProduct(productId)
+          .then((p) {
+            if (mounted && p != null) setState(() => _storeProduct = p);
+          })
+          .catchError((_) {});
+    }
+  }
+
   Future<void> _checkout() async {
     if (_isCheckingOut) return;
     setState(() => _isCheckingOut = true);
+    if (_useAppStore) {
+      await _checkoutWithAppStore();
+      if (mounted) setState(() => _isCheckingOut = false);
+      return;
+    }
     try {
       // No payment-method picker exists yet, so this defaults to the
       // simulated method — matching the simulated success below until a
@@ -77,6 +107,67 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
     } finally {
       if (mounted) setState(() => _isCheckingOut = false);
     }
+  }
+
+  /// iOS (App Review 3.1.1): digital content is paid through Apple.
+  /// Checkout creates a pending `apple_iap` order, StoreKit charges its
+  /// price tier, and the backend marks it paid once it verifies the
+  /// transaction.
+  Future<void> _checkoutWithAppStore() async {
+    try {
+      var order = await _cartDataSource.checkout(CartPaymentMethod.appleIap);
+      // A free order (e.g. a 100% coupon) comes back already paid.
+      if (!_isPaid(order)) {
+        order = await AppStoreOrderPaymentService.instance.pay(order);
+      }
+      widget.onCheckoutComplete?.call();
+      if (!mounted) return;
+      if (!_isPaid(order)) {
+        Helpers.showError(AppStrings.paymentNotCompleted.tr());
+        return;
+      }
+      AppNavigator.pushReplacement(PaymentSuccessScreen(order: order));
+    } on StorePurchaseException catch (e) {
+      if (!mounted) return;
+      switch (e.reason) {
+        case StorePurchaseFailure.cancelled:
+          break;
+        case StorePurchaseFailure.unavailable:
+          Helpers.showError(AppStrings.storeUnavailable.tr());
+        case StorePurchaseFailure.productNotFound:
+          Helpers.showError(AppStrings.storeOrderNotAvailable.tr());
+        case StorePurchaseFailure.pending:
+          AppNavigator.showSnackBar(AppStrings.orderPurchasePending.tr());
+          AppNavigator.pop();
+        case StorePurchaseFailure.serverRejected:
+          // Apple charged the reader; the transaction stays unfinished and
+          // is re-sent on the next launch.
+          AppNavigator.showSnackBar(AppStrings.orderPaymentVerifying.tr());
+          AppNavigator.pop();
+        case StorePurchaseFailure.failed:
+          Helpers.showError(
+            (e.message?.trim().isNotEmpty ?? false)
+                ? e.message!
+                : AppStrings.somethingWentWrong.tr(),
+          );
+      }
+    } catch (_) {
+      // ApiService already surfaced the error via a snackbar.
+    }
+  }
+
+  /// Unlike [CheckoutOrderModel.isPaid], a missing status isn't taken as
+  /// paid: an `apple_iap` order is pending until Apple's payment is
+  /// verified.
+  static bool _isPaid(CheckoutOrderModel order) =>
+      order.paymentStatus?.toLowerCase() == 'paid';
+
+  String get _payButtonText {
+    if (!_useAppStore) return AppStrings.proceedToPayment.tr();
+    final price = _storeProduct?.price;
+    return price == null
+        ? AppStrings.payWithAppStore.tr()
+        : '${AppStrings.payWithAppStore.tr()} · $price';
   }
 
   @override
@@ -177,7 +268,7 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
                     Expanded(
                       flex: 2,
                       child: CustomButton(
-                        text: AppStrings.proceedToPayment.tr(),
+                        text: _payButtonText,
                         isLoading: _isCheckingOut,
                         onPressed: _checkout,
                       ),
