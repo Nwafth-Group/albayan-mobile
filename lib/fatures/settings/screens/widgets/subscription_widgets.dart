@@ -13,9 +13,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../utils/app_navigator.dart';
 import '../../../../utils/constants.dart';
 import '../../../../widgets/custom_button.dart';
-import '../../data/datasource/app_store_purchase_service.dart';
+import '../../data/datasource/google_play_purchase_service.dart';
+import '../../data/datasource/subscription_store.dart';
 import '../../data/models/subscription_model.dart';
 import '../privacy_policy_screen.dart';
+import '../terms_conditions_screen.dart';
 import '../cubit/subscriptions_cubit.dart';
 import 'settings_widgets.dart';
 
@@ -314,7 +316,7 @@ class _UpgradePlanSheetState extends State<_UpgradePlanSheet> {
     if (!mounted) return;
     if (!ok) {
       final error = cubit.state.error;
-      if (AppStorePurchaseService.isSupported && error != null) {
+      if (SubscriptionStore.current != null && error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(error), backgroundColor: AppColors.error),
         );
@@ -469,8 +471,8 @@ class _UpgradePlanSheetState extends State<_UpgradePlanSheet> {
                       ),
                     ),
                   ),
-                  if (AppStorePurchaseService.isSupported)
-                    const _AppStoreTermsFooter(),
+                  if (SubscriptionStore.current != null)
+                    const _StoreTermsFooter(),
                 ],
               );
             },
@@ -481,13 +483,15 @@ class _UpgradePlanSheetState extends State<_UpgradePlanSheet> {
   }
 }
 
-/// Auto-renewal disclosure plus Terms of Use / Privacy Policy links, which
-/// App Review requires next to the subscribe button (guideline 3.1.2).
-class _AppStoreTermsFooter extends StatelessWidget {
-  const _AppStoreTermsFooter();
+/// Auto-renewal disclosure plus Terms of Use / Privacy Policy links next
+/// to the subscribe button — required by App Review (guideline 3.1.2) and
+/// Google Play's subscriptions policy.
+class _StoreTermsFooter extends StatelessWidget {
+  const _StoreTermsFooter();
 
   @override
   Widget build(BuildContext context) {
+    final isAndroid = GooglePlayPurchaseService.isSupported;
     const linkStyle = TextStyle(
       fontSize: 11,
       color: AppColors.primary,
@@ -498,7 +502,10 @@ class _AppStoreTermsFooter extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            AppStrings.subAutoRenewNotice.tr(),
+            (isAndroid
+                    ? AppStrings.subAutoRenewNoticeAndroid
+                    : AppStrings.subAutoRenewNotice)
+                .tr(),
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 10,
@@ -512,11 +519,19 @@ class _AppStoreTermsFooter extends StatelessWidget {
             spacing: 16,
             children: [
               GestureDetector(
-                onTap: () => launchUrl(
-                  Uri.parse(appleStandardEulaUrl),
-                  mode: LaunchMode.externalApplication,
+                onTap: isAndroid
+                    ? () => AppNavigator.push(const TermsConditionsScreen())
+                    : () => launchUrl(
+                        Uri.parse(appleStandardEulaUrl),
+                        mode: LaunchMode.externalApplication,
+                      ),
+                child: Text(
+                  (isAndroid
+                          ? AppStrings.termsConditions
+                          : AppStrings.termsOfUse)
+                      .tr(),
+                  style: linkStyle,
                 ),
-                child: Text(AppStrings.termsOfUse.tr(), style: linkStyle),
               ),
               GestureDetector(
                 onTap: () => AppNavigator.push(const PrivacyPolicyScreen()),

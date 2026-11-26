@@ -71,10 +71,11 @@ class SharedPrefHelper {
     await _prefs.setBool(_hasLaunchedBefore, true);
   }
 
-  // ── App Store order payments ──────────────────────────────────
-  // The pending `apple_iap` order each price-tier product is paying, so a
-  // transaction re-delivered after a crash/kill can still be matched to its
-  // order (StoreKit's appAccountToken carries it too when it's a UUID).
+  // ── Store order payments (App Store / Google Play) ─────────────
+  // The pending `apple_iap` / `google_play_iap` order each price-tier
+  // product is paying, so a purchase re-delivered after a crash/kill can
+  // still be matched to its order (StoreKit's appAccountToken and Play's
+  // obfuscatedAccountId normally carry it too).
   static const String _pendingAppleOrdersKey = 'pending_apple_orders';
 
   static Map<String, String> _pendingAppleOrders() {
@@ -89,7 +90,7 @@ class SharedPrefHelper {
     }
   }
 
-  static Future<void> savePendingAppleOrder(
+  static Future<void> savePendingStoreOrder(
     String productId,
     String orderId,
   ) async {
@@ -97,10 +98,10 @@ class SharedPrefHelper {
     await _prefs.setString(_pendingAppleOrdersKey, jsonEncode(map));
   }
 
-  static String? getPendingAppleOrder(String productId) =>
+  static String? getPendingStoreOrder(String productId) =>
       _pendingAppleOrders()[productId];
 
-  static Future<void> clearPendingAppleOrder(String productId) async {
+  static Future<void> clearPendingStoreOrder(String productId) async {
     final map = _pendingAppleOrders()..remove(productId);
     await _prefs.setString(_pendingAppleOrdersKey, jsonEncode(map));
   }

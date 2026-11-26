@@ -2,7 +2,7 @@ name: albayan
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.0.0+3
+version: 1.0.0+4
 
 environment:
   sdk: ^3.11.4
@@ -46,6 +46,7 @@ dependencies:
   open_filex: ^5.0.0
   in_app_purchase: ^3.3.1
   in_app_purchase_storekit: ^0.4.17
+  in_app_purchase_android: ^0.5.0
 
 dev_dependencies:
   flutter_test:

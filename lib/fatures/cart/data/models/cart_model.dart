@@ -6,7 +6,7 @@
 // { "cart_id", "items_count", "items": [...], "coupon",
 //   "summary": { "subtotal", "offer_discount", "coupon_discount",
 //                "tax_rate", "tax_amount", "total_amount", "currency",
-//                "apple_product_id" } }
+//                "apple_product_id", "google_product_id" } }
 
 import 'cart_item_model.dart';
 
@@ -33,6 +33,9 @@ class CartSummaryModel {
   /// (`apple_product_id`); null when the backend didn't send one.
   final String? appleProductId;
 
+  /// The same for Google Play on Android (`google_product_id`).
+  final String? googleProductId;
+
   const CartSummaryModel({
     this.subtotal = 0,
     this.offerDiscount = 0,
@@ -42,6 +45,7 @@ class CartSummaryModel {
     this.totalAmount = 0,
     this.currency,
     this.appleProductId,
+    this.googleProductId,
   });
 
   static const empty = CartSummaryModel();
@@ -56,6 +60,7 @@ class CartSummaryModel {
       totalAmount: _parseNum(json['total_amount']),
       currency: json['currency']?.toString(),
       appleProductId: _nonEmpty(json['apple_product_id']),
+      googleProductId: _nonEmpty(json['google_product_id']),
     );
   }
 }

@@ -18,7 +18,7 @@ import '../../../utils/helpers.dart';
 import '../../../widgets/custom_button.dart';
 import '../../../widgets/empty_state.dart';
 import '../../../widgets/loading_widget.dart';
-import '../data/datasource/app_store_purchase_service.dart';
+import '../data/datasource/subscription_store.dart';
 import '../data/datasource/subscription_remote_data_source.dart';
 import '../data/models/subscription_model.dart';
 import 'cubit/subscriptions_cubit.dart';
@@ -47,15 +47,18 @@ class _SubscriptionsView extends StatelessWidget {
   const _SubscriptionsView();
 
   /// Store subscriptions are cancelled / changed from the store's own
-  /// account page.
-  Future<void> _manage() async {
-    if (AppStorePurchaseService.isSupported) {
+  /// account page: Apple's in-app manage sheet (iOS 15+) or the Play Store
+  /// page of [plan]'s subscription.
+  Future<void> _manage(SubscriptionPlanModel? plan) async {
+    final store = SubscriptionStore.current;
+    if (store != null) {
       try {
-        // Apple's in-app manage sheet (iOS 15+); it closes back into the app.
-        await AppStorePurchaseService.instance.showManageSubscriptions();
+        await store.showManageSubscriptions(
+          productId: plan == null ? null : store.productIdOf(plan),
+        );
         return;
       } catch (_) {
-        // Fall through to the App Store account page.
+        // Fall through to the store's account page.
       }
     }
     final Uri? url;
@@ -146,13 +149,13 @@ class _SubscriptionsView extends StatelessWidget {
               ? null
               : current?.isActive == true &&
                     FeatureFlags.manageSubscriptionEnabled &&
-                    AppStorePurchaseService.isSupported &&
-                    current?.platform == 'ios'
+                    current?.platform != null &&
+                    current?.platform == SubscriptionStore.current?.platform
               ? SettingsButtonPair(
                   secondaryText: AppStrings.subUpgrade.tr(),
                   primaryText: AppStrings.manageSubscription.tr(),
                   onSecondary: () => showUpgradePlanSheet(context),
-                  onPrimary: _manage,
+                  onPrimary: () => _manage(state.currentPlan),
                 )
               : current?.isActive == true
               // Manage is hidden → Upgrade on its own.

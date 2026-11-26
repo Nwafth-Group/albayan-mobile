@@ -11,7 +11,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../utils/constants.dart';
 import '../../../../utils/shared_pref_helper.dart';
-import '../../data/datasource/app_store_purchase_service.dart';
+import '../../data/datasource/app_store_purchase_service.dart'
+    show StorePurchaseException, StorePurchaseFailure;
+import '../../data/datasource/google_play_purchase_service.dart';
+import '../../data/datasource/subscription_store.dart';
 import '../../data/datasource/subscription_remote_data_source.dart';
 import '../../data/models/subscription_model.dart';
 
@@ -85,47 +88,49 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
     } catch (_) {}
   }
 
-  /// The backend plans. On iOS only plans sold through the App Store are
-  /// offered (App Review 3.1.1), each with Apple's localized price.
+  /// The backend plans. On iOS / Android only plans sold through the
+  /// App Store / Google Play are offered (both stores require their own
+  /// billing for digital subscriptions), each with the store's localized
+  /// price.
   Future<List<SubscriptionPlanModel>> _getPlans() async {
     final plans = await dataSource.getPlans(languageCode: languageCode);
-    if (!AppStorePurchaseService.isSupported) return plans;
+    final store = SubscriptionStore.current;
+    if (store == null) return plans;
 
-    final products = await AppStorePurchaseService.instance
+    final products = await store
         .loadProducts(plans)
         .catchError((_) => const <String, Never>{});
+    final sold = [
+      for (final p in plans)
+        if (products[store.productIdOf(p)] != null) p,
+    ];
     if (!isClosed) {
       emit(
         state.copyWith(
           storePrices: {
-            for (final p in plans)
-              if (products[p.appleProductId] != null)
-                p.id: products[p.appleProductId]!.price,
+            for (final p in sold) p.id: products[store.productIdOf(p)]!.price,
           },
         ),
       );
     }
-    return plans.where((p) => products.containsKey(p.appleProductId)).toList();
+    return sold;
   }
 
   /// Activates [plan]; returns true on success. API errors are already
   /// surfaced as a snackbar by `ApiService.post`; App Store errors are
   /// returned through [SubscriptionsState.error].
   ///
-  /// On iOS this opens Apple's payment sheet and the backend receives the
-  /// signed StoreKit transaction.
+  /// On iOS / Android this opens the store's payment sheet and the backend
+  /// receives the store's proof of purchase.
   Future<bool> purchase(SubscriptionPlanModel plan) async {
     if (state.isPurchasing) return false;
     emit(state.copyWith(isPurchasing: true, error: null));
     try {
-      if (AppStorePurchaseService.isSupported) {
-        await AppStorePurchaseService.instance.buy(
-          plan,
-          languageCode: languageCode,
-        );
+      final store = SubscriptionStore.current;
+      if (store != null) {
+        await store.buy(plan, languageCode: languageCode);
       } else {
-        // TODO(iap): pass the Play Billing transaction ids and receipt
-        // once Google Play subscriptions are integrated.
+        // Web / desktop: no store — the backend activates it directly.
         await dataSource.purchase(
           planId: plan.id,
           platform: _platform,
@@ -172,12 +177,20 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
   }
 }
 
-/// User-facing text for a failed App Store purchase; null when the reader
+/// User-facing text for a failed store purchase; null when the reader
 /// simply cancelled (nothing to show).
 String? storeErrorMessage(StorePurchaseException e) => switch (e.reason) {
   StorePurchaseFailure.cancelled || StorePurchaseFailure.serverRejected => null,
-  StorePurchaseFailure.unavailable => AppStrings.storeUnavailable.tr(),
-  StorePurchaseFailure.productNotFound => AppStrings.storeProductNotFound.tr(),
+  StorePurchaseFailure.unavailable =>
+    (GooglePlayPurchaseService.isSupported
+            ? AppStrings.playStoreUnavailable
+            : AppStrings.storeUnavailable)
+        .tr(),
+  StorePurchaseFailure.productNotFound =>
+    (GooglePlayPurchaseService.isSupported
+            ? AppStrings.playProductNotFound
+            : AppStrings.storeProductNotFound)
+        .tr(),
   StorePurchaseFailure.pending => AppStrings.purchasePending.tr(),
   StorePurchaseFailure.failed =>
     (e.message?.trim().isNotEmpty ?? false)

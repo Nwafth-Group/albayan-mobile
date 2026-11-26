@@ -33,10 +33,13 @@ import '../../../../utils/constants.dart';
 import '../../../../utils/shared_pref_helper.dart';
 import '../../../settings/data/datasource/app_store_purchase_service.dart'
     show AppStorePurchaseService, StorePurchaseException, StorePurchaseFailure;
+import '../models/cart_model.dart';
+import '../models/cart_payment_method.dart';
 import '../models/checkout_order_model.dart';
 import 'cart_remote_data_source.dart';
+import 'order_payment_store.dart';
 
-class AppStoreOrderPaymentService {
+class AppStoreOrderPaymentService implements OrderPaymentStore {
   AppStoreOrderPaymentService._();
   static final AppStoreOrderPaymentService instance =
       AppStoreOrderPaymentService._();
@@ -52,9 +55,16 @@ class AppStoreOrderPaymentService {
   _PendingPayment? _pending;
   Future<void> _inFlight = Future.value();
 
+  @override
+  CartPaymentMethod get paymentMethod => CartPaymentMethod.appleIap;
+
+  @override
+  String? productIdOf(CartSummaryModel summary) => summary.appleProductId;
+
   /// Starts listening to StoreKit. Call once from `main()`, before
   /// `runApp`, so order payments left unfinished last session are
   /// delivered (and retried) on launch.
+  @override
   void init() {
     if (!isSupported || _subscription != null) return;
     _subscription = _iap.purchaseStream.listen(
@@ -65,6 +75,7 @@ class AppStoreOrderPaymentService {
 
   /// The App Store product for a price tier — its `price` is Apple's
   /// localized price, which is what the reader is actually charged.
+  @override
   Future<ProductDetails?> loadProduct(String productId) async {
     if (!isSupported) return null;
     final cached = _products[productId];
@@ -84,10 +95,11 @@ class AppStoreOrderPaymentService {
   /// completes with the paid order once the backend has verified it.
   ///
   /// Throws [StorePurchaseException] when it doesn't go through.
+  @override
   Future<CheckoutOrderModel> pay(CheckoutOrderModel order) async {
     final productId = order.appleProductId;
     if (productId == null ||
-        !AppStoreConfig.isOrderProduct(productId) ||
+        !StoreOrderConfig.isOrderProduct(productId) ||
         order.id.isEmpty) {
       throw const StorePurchaseException(StorePurchaseFailure.productNotFound);
     }
@@ -104,7 +116,7 @@ class AppStoreOrderPaymentService {
     );
     final pending = _PendingPayment(productId, order.id);
     _pending = pending;
-    await SharedPrefHelper.savePendingAppleOrder(productId, order.id);
+    await SharedPrefHelper.savePendingStoreOrder(productId, order.id);
 
     try {
       await _iap.buyConsumable(
@@ -123,6 +135,7 @@ class AppStoreOrderPaymentService {
   /// Re-sends App Store order payments that were charged but never
   /// confirmed by the backend (e.g. it was unreachable), without waiting
   /// for the next launch. Returns the orders the backend now accepted.
+  @override
   Future<List<CheckoutOrderModel>> retryUnfinished() async {
     if (!isSupported || !SharedPrefHelper.isLoggedIn()) return const [];
     final List<SK2Transaction> unfinished;
@@ -134,7 +147,7 @@ class AppStoreOrderPaymentService {
     final paid = <CheckoutOrderModel>[];
     for (final t in unfinished) {
       final jws = t.receiptData;
-      if (!AppStoreConfig.isOrderProduct(t.productId) || jws == null) {
+      if (!StoreOrderConfig.isOrderProduct(t.productId) || jws == null) {
         continue;
       }
       try {
@@ -146,7 +159,7 @@ class AppStoreOrderPaymentService {
           receiptData: jws,
         );
         await SK2Transaction.finish(int.parse(t.id));
-        await SharedPrefHelper.clearPendingAppleOrder(t.productId);
+        await SharedPrefHelper.clearPendingStoreOrder(t.productId);
         paid.add(order);
       } catch (e) {
         debugPrint('IAP order retry failed for ${t.id}: $e');
@@ -159,7 +172,7 @@ class AppStoreOrderPaymentService {
 
   void _onPurchases(List<PurchaseDetails> purchases) {
     final mine = purchases
-        .where((p) => AppStoreConfig.isOrderProduct(p.productID))
+        .where((p) => StoreOrderConfig.isOrderProduct(p.productID))
         .toList();
     if (mine.isEmpty) return;
     _inFlight = _inFlight.then((_) async {
@@ -200,7 +213,7 @@ class AppStoreOrderPaymentService {
       case PurchaseStatus.error:
         if (p.pendingCompletePurchase) await _iap.completePurchase(p);
         if (pending != null) {
-          await SharedPrefHelper.clearPendingAppleOrder(p.productID);
+          await SharedPrefHelper.clearPendingStoreOrder(p.productID);
         }
         fail(
           p.status == PurchaseStatus.canceled
@@ -241,7 +254,7 @@ class AppStoreOrderPaymentService {
         }
         // Finish only once the backend has the transaction.
         await _iap.completePurchase(p);
-        await SharedPrefHelper.clearPendingAppleOrder(p.productID);
+        await SharedPrefHelper.clearPendingStoreOrder(p.productID);
         if (pending != null) {
           if (identical(_pending, pending)) _pending = null;
           pending.completer.complete(order);
@@ -265,7 +278,7 @@ class AppStoreOrderPaymentService {
     if (appAccountToken != null && appAccountToken.isNotEmpty) {
       return appAccountToken;
     }
-    return pendingOrderId ?? SharedPrefHelper.getPendingAppleOrder(productId);
+    return pendingOrderId ?? SharedPrefHelper.getPendingStoreOrder(productId);
   }
 
   /// StoreKit only accepts a UUID as appAccountToken.

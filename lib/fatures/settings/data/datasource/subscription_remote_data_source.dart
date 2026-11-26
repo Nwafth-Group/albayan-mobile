@@ -22,10 +22,14 @@ abstract class SubscriptionRemoteDataSource {
   getHistory({required int page, required String languageCode});
 
   /// POST /reader/subscriptions/purchase
+  ///
+  /// [receiptData] is the store's proof of purchase: StoreKit 2's signed
+  /// transaction (JWS) on iOS, the Play purchase token on Android.
   Future<UserSubscriptionModel> purchase({
     required String planId,
     required String platform,
     required String languageCode,
+    String? productId,
     String? providerTransactionId,
     String? originalTransactionId,
     String? receiptData,
@@ -120,6 +124,7 @@ class SubscriptionRemoteDataSourceImpl implements SubscriptionRemoteDataSource {
     required String planId,
     required String platform,
     required String languageCode,
+    String? productId,
     String? providerTransactionId,
     String? originalTransactionId,
     String? receiptData,
@@ -129,6 +134,7 @@ class SubscriptionRemoteDataSourceImpl implements SubscriptionRemoteDataSource {
       data: {
         'plan_id': planId,
         'platform': platform,
+        'product_id': ?productId,
         'provider_transaction_id': ?providerTransactionId,
         'original_transaction_id': ?originalTransactionId,
         'receipt_data': ?receiptData,

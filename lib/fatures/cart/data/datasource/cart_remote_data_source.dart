@@ -56,6 +56,18 @@ abstract class CartRemoteDataSource {
     required String? originalTransactionId,
     required String receiptData,
   });
+
+  /// POST /reader/payments/google/verify
+  /// body: { "order_id", "platform": "android", "product_id",
+  ///         "provider_transaction_id", "receipt_data" }
+  /// Sends the Play purchase (its purchase token) that paid a pending
+  /// `google_play_iap` order. Returns the order, now paid.
+  Future<CheckoutOrderModel> verifyGooglePayment({
+    required String? orderId,
+    required String productId,
+    required String? playOrderId,
+    required String purchaseToken,
+  });
 }
 
 class CartRemoteDataSourceImpl implements CartRemoteDataSource {
@@ -169,6 +181,35 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
         'original_transaction_id': ?originalTransactionId,
         'product_id': productId,
         'receipt_data': receiptData,
+      },
+    );
+    CartEvents.notifyChanged();
+    final data = response['data'];
+    if (data is Map<String, dynamic>) {
+      return CheckoutOrderModel.fromJson(data);
+    }
+    return CheckoutOrderModel(
+      id: orderId ?? '',
+      orderNumber: '',
+      summary: CartSummaryModel.empty,
+    );
+  }
+
+  @override
+  Future<CheckoutOrderModel> verifyGooglePayment({
+    required String? orderId,
+    required String productId,
+    required String? playOrderId,
+    required String purchaseToken,
+  }) async {
+    final response = await _api.post(
+      ApiConstants.verifyGooglePayment,
+      data: {
+        'order_id': ?orderId,
+        'platform': 'android',
+        'product_id': productId,
+        'provider_transaction_id': ?playOrderId,
+        'receipt_data': purchaseToken,
       },
     );
     CartEvents.notifyChanged();

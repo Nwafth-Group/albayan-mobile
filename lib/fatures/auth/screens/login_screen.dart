@@ -166,9 +166,12 @@ class _LoginBodyState extends State<_LoginBody>
                   ),
                   const SizedBox(height: 24),
 
-                  // Tab switcher
-                  _TabSwitcher(selected: _selectedTab, onTap: _switchTab),
-                  const SizedBox(height: 24),
+                  // Tab switcher (Email / Mobile) — hidden while mobile
+                  // login is disabled, leaving the email form only.
+                  if (FeatureFlags.mobileLoginEnabled) ...[
+                    _TabSwitcher(selected: _selectedTab, onTap: _switchTab),
+                    const SizedBox(height: 24),
+                  ],
 
                   // Heading
                   Text(AppStrings.loginTitle.tr(),

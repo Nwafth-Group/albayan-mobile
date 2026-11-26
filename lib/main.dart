@@ -1,6 +1,8 @@
 import 'package:albayan/fatures/onboarding/screens/splash_screen.dart';
 import 'package:albayan/fatures/cart/data/datasource/app_store_order_payment_service.dart';
+import 'package:albayan/fatures/cart/data/datasource/google_play_order_payment_service.dart';
 import 'package:albayan/fatures/settings/data/datasource/app_store_purchase_service.dart';
+import 'package:albayan/fatures/settings/data/datasource/google_play_purchase_service.dart';
 import 'package:albayan/utils/app_navigator.dart';
 import 'package:albayan/utils/constants.dart';
 import 'package:albayan/utils/shared_pref_helper.dart';
@@ -31,6 +33,8 @@ void main() async {
   // ── App Store purchases: deliver transactions left unfinished ──
   AppStorePurchaseService.instance.init(); // subscriptions
   AppStoreOrderPaymentService.instance.init(); // cart orders
+  GooglePlayPurchaseService.instance.init(); // Android subscriptions
+  GooglePlayOrderPaymentService.instance.init(); // Android cart orders
 
   runApp(
     EasyLocalization(

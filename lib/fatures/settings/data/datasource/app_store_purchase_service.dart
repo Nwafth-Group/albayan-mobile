@@ -22,6 +22,7 @@ import '../../../../utils/constants.dart';
 import '../../../../utils/shared_pref_helper.dart';
 import '../models/subscription_model.dart';
 import 'subscription_remote_data_source.dart';
+import 'subscription_store.dart';
 
 /// Why a store purchase didn't produce a subscription.
 enum StorePurchaseFailure {
@@ -57,7 +58,7 @@ class StorePurchaseException implements Exception {
   String toString() => message ?? reason.name;
 }
 
-class AppStorePurchaseService {
+class AppStorePurchaseService implements SubscriptionStore {
   AppStorePurchaseService._();
   static final AppStorePurchaseService instance = AppStorePurchaseService._();
 
@@ -72,6 +73,15 @@ class AppStorePurchaseService {
   StreamSubscription<List<PurchaseDetails>>? _subscription;
   final Map<String, ProductDetails> _products = {};
 
+  @override
+  String get platform => 'ios';
+
+  @override
+  String? productIdOf(SubscriptionPlanModel plan) {
+    final id = plan.appleProductId;
+    return id == null || id.isEmpty ? null : id;
+  }
+
   /// apple_product_id → backend plan id, for transactions that arrive
   /// without a purchase in progress (renewals, launches, restores).
   final Map<String, String> _planIdByProduct = {};
@@ -81,6 +91,7 @@ class AppStorePurchaseService {
 
   /// Starts listening to StoreKit. Call once from `main()`, before
   /// `runApp`, so transactions left unfinished last session are delivered.
+  @override
   void init() {
     if (!isSupported || _subscription != null) return;
     _subscription = _iap.purchaseStream.listen(
@@ -101,6 +112,7 @@ class AppStorePurchaseService {
 
   /// App Store products (localized price, period) for [plans] that have an
   /// `apple_product_id`, keyed by that id. Missing ids are simply absent.
+  @override
   Future<Map<String, ProductDetails>> loadProducts(
     Iterable<SubscriptionPlanModel> plans,
   ) async {
@@ -130,6 +142,7 @@ class AppStorePurchaseService {
   /// has activated the subscription.
   ///
   /// Throws [StorePurchaseException] when it doesn't go through.
+  @override
   Future<UserSubscriptionModel> buy(
     SubscriptionPlanModel plan, {
     required String languageCode,
@@ -168,6 +181,7 @@ class AppStorePurchaseService {
 
   /// Re-sends the reader's active App Store subscriptions to the backend
   /// (e.g. a new device or a reinstall). Returns what the backend activated.
+  @override
   Future<List<UserSubscriptionModel>> restore({
     required String languageCode,
   }) async {
@@ -191,7 +205,8 @@ class AppStorePurchaseService {
   }
 
   /// Opens Apple's own "manage subscription" sheet (cancel / change plan).
-  Future<void> showManageSubscriptions() async {
+  @override
+  Future<void> showManageSubscriptions({String? productId}) async {
     if (!isSupported) return;
     await _iap
         .getPlatformAddition<InAppPurchaseStoreKitPlatformAddition>()
@@ -205,7 +220,7 @@ class AppStorePurchaseService {
   void _onPurchases(List<PurchaseDetails> purchases) {
     // Cart-order price tiers are handled by `AppStoreOrderPaymentService`.
     final mine = purchases
-        .where((p) => !AppStoreConfig.isOrderProduct(p.productID))
+        .where((p) => !StoreOrderConfig.isOrderProduct(p.productID))
         .toList();
     if (mine.isEmpty) return;
     // Handle batches one at a time so a restore can await all of them.
@@ -300,8 +315,9 @@ class AppStorePurchaseService {
     final sk2 = p is SK2PurchaseDetails ? p.sk2Transaction : null;
     return _api.purchase(
       planId: planId,
-      platform: 'ios',
+      platform: platform,
       languageCode: languageCode,
+      productId: p.productID,
       providerTransactionId: p.purchaseID,
       originalTransactionId: sk2?.originalId,
       // StoreKit 2: the JWS-signed transaction, verifiable with Apple's

@@ -7,7 +7,7 @@
 //   "tax_rate", "tax_amount", "total_amount", "currency", "payment_method",
 //   "payment_status", "payment_reference", "paid_at", "created_at",
 //   "is_gift", "gift_code", "coupon", "items": [...], "invoice": {...},
-//   "apple_product_id" }   ← `apple_iap` orders only
+//   "apple_product_id" / "google_product_id" }   ← store-paid orders only
 
 import 'cart_item_model.dart';
 import 'cart_model.dart';
@@ -233,6 +233,9 @@ class CheckoutOrderModel {
   /// "Failed") is not.
   /// The App Store price tier that pays a pending `apple_iap` order.
   String? get appleProductId => summary.appleProductId;
+
+  /// The Google Play price tier that pays a pending `google_play_iap` order.
+  String? get googleProductId => summary.googleProductId;
 
   bool get isPaid {
     final status = paymentStatus?.toLowerCase();

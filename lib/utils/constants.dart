@@ -23,6 +23,10 @@ class FeatureFlags {
   /// sheet). Only shown on iOS for subscriptions bought through the App
   /// Store — set to false to hide it.
   static const bool manageSubscriptionEnabled = true;
+
+  /// Email / Mobile tabs on the login screen. false = email login only
+  /// (mobile tab hidden). Set to true to bring mobile (OTP) login back.
+  static const bool mobileLoginEnabled = false;
 }
 
 /// Apple's standard licensed-application EULA — linked from the
@@ -31,16 +35,23 @@ class FeatureFlags {
 const String appleStandardEulaUrl =
     'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
-/// App Store in-app purchases for cart orders (books, articles, issues,
-/// packages). Each order is paid with one consumable "price tier" product
-/// the backend picks for the order total (`apple_product_id`). Every tier's
-/// product id must start with [orderProductPrefix] — that's how StoreKit
-/// transactions are told apart from subscription ones.
-class AppStoreConfig {
+/// In-app purchases for cart orders (books, articles, issues, packages) on
+/// the App Store and Google Play. Each order is paid with one consumable
+/// "price tier" product the backend picks for the order total
+/// (`apple_product_id` / `google_product_id`). Every tier's product id, in
+/// both stores, must start with [orderProductPrefix] — that's how order
+/// purchases are told apart from subscription ones.
+class StoreOrderConfig {
   static const String orderProductPrefix = 'albayan.order.';
 
   static bool isOrderProduct(String productId) =>
       productId.startsWith(orderProductPrefix);
+}
+
+/// Google Play subscriptions. Must match `applicationId` in
+/// android/app/build.gradle.kts and the app in Play Console.
+class GooglePlayConfig {
+  static const String packageName = 'com.albayan.digitalmagazine';
 }
 
 // API Constants
@@ -153,6 +164,9 @@ class ApiConstants {
 
   // App Store payment for a pending `apple_iap` order
   static const String verifyApplePayment = '/reader/payments/apple/verify';
+
+  // Google Play payment for a pending `google_play_iap` order
+  static const String verifyGooglePayment = '/reader/payments/google/verify';
 
   // Policies (?policy_type=terms|privacy|financial)
   static const String policies = '/public/policies';
@@ -563,6 +577,11 @@ class AppStrings {
   static const String orderPaymentRecovered = 'order_payment_recovered';
   static const String orderPaymentVerifying = 'order_payment_verifying';
   static const String payWithAppStore = 'pay_with_app_store';
+  static const String payWithGooglePlay = 'pay_with_google_play';
+  static const String playOrderNotAvailable = 'play_order_not_available';
+  static const String orderPaymentVerifyingAndroid =
+      'order_payment_verifying_android';
+  static const String playOrderAlreadyOwned = 'play_order_already_owned';
   static const String cartTypeBook = 'cart_type_book';
   static const String cartTypeArticle = 'cart_type_article';
   static const String cartTypeIssue = 'cart_type_issue';
@@ -726,6 +745,10 @@ class AppStrings {
   static const String purchasesRestored = 'purchases_restored';
   static const String subAutoRenewNotice = 'sub_auto_renew_notice';
   static const String termsOfUse = 'terms_of_use';
+  static const String playStoreUnavailable = 'play_store_unavailable';
+  static const String playProductNotFound = 'play_product_not_found';
+  static const String subAutoRenewNoticeAndroid =
+      'sub_auto_renew_notice_android';
   static const String noPlansAvailable = 'no_plans_available';
   static const String viewAllSubscriptions = 'view_all_subscriptions';
   static const String noSubscriptionHistory = 'no_subscription_history';
