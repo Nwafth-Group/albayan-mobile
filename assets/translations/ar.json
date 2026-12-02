@@ -340,6 +340,7 @@
   "play_order_not_available": "لا يمكن دفع هذا الطلب عبر Google Play حالياً. يرجى المحاولة لاحقاً.",
   "order_payment_verifying_android": "تم الدفع عبر Google Play، ونعمل على تأكيد طلبك. سيُضاف المحتوى إلى مكتبتك تلقائياً خلال لحظات.",
   "play_order_already_owned": "لديك عملية دفع سابقة لم يكتمل تأكيدها بعد. اضغط «استعادة المشتريات» من الإعدادات ثم حاول مرة أخرى.",
+  "store_single_item_only": "على هذا الجهاز يتم شراء عنصر واحد في كل طلب. أبقِ عنصراً واحداً في السلة ثم أكمل الدفع.",
   "cart_type_book": "كتاب",
   "cart_type_article": "مقال",
   "cart_type_issue": "إصدار",
@@ -600,5 +601,14 @@
   "terms_of_use": "شروط الاستخدام (EULA)",
   "play_store_unavailable": "متجر Google Play غير متاح حالياً. تأكد من تسجيل الدخول إلى متجر Play ثم حاول مرة أخرى.",
   "play_product_not_found": "هذه الباقة غير متاحة على Google Play حالياً.",
-  "sub_auto_renew_notice_android": "يتم خصم المبلغ من حساب Google Play عند تأكيد الشراء. يتجدد الاشتراك تلقائياً ما لم يتم إلغاؤه قبل نهاية الفترة الحالية. يمكنك إدارة الاشتراك أو إلغاؤه في أي وقت من قسم الاشتراكات في متجر Google Play."
+  "sub_auto_renew_notice_android": "يتم خصم المبلغ من حساب Google Play عند تأكيد الشراء. يتجدد الاشتراك تلقائياً ما لم يتم إلغاؤه قبل نهاية الفترة الحالية. يمكنك إدارة الاشتراك أو إلغاؤه في أي وقت من قسم الاشتراكات في متجر Google Play.",
+  "sub_managed_elsewhere_title": "الاشتراك مُدار من جهاز آخر",
+  "sub_managed_elsewhere_desc": "تم شراء اشتراكك الحالي عبر {store}. يمكنك ترقيته أو تغييره أو إلغاؤه من هناك. وصولك للمحتوى يعمل على جميع أجهزتك.",
+  "store_name_app_store": "متجر App Store على جهاز iPhone أو iPad",
+  "store_name_google_play": "متجر Google Play على جهاز أندرويد",
+  "store_name_web": "موقع البيان الإلكتروني",
+  "got_it": "حسناً",
+  "cancel_auto_renew": "إلغاء التجديد التلقائي",
+  "cancel_auto_renew_confirm": "سيبقى اشتراكك فعّالاً حتى تاريخ انتهائه ولن يتجدد بعد ذلك.",
+  "auto_renew_cancelled": "تم إلغاء التجديد التلقائي."
 }

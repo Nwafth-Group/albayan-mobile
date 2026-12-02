@@ -162,7 +162,10 @@ class AppNavigator {
         Color? backgroundColor,
         SnackBarAction? action,
       }) {
-    final scaffoldMessenger = ScaffoldMessenger.of(navigatorKey.currentContext!);
+    // Store purchase retries can finish before the first screen exists.
+    final context = navigatorKey.currentContext;
+    if (context == null) return;
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
     scaffoldMessenger.hideCurrentSnackBar();
     scaffoldMessenger.showSnackBar(
       SnackBar(

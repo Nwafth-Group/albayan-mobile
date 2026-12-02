@@ -1,0 +1,260 @@
+{
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
+  "identifier" : "8919407E",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "12.0",
+      "familyShareable" : false,
+      "internalID" : "6841797919",
+      "localizations" : [
+        {
+          "description" : "Issue #28",
+          "displayName" : "Issue #28",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.albyan.app.issue.28",
+      "referenceName" : "Issue #28",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "199.99",
+      "familyShareable" : false,
+      "internalID" : "6841309700",
+      "localizations" : [
+        {
+          "description" : "This is a detailed description of the book in English",
+          "displayName" : "Sample Book 4 EN",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.albyan.app.book.skuven00004_en",
+      "referenceName" : "Sample Book 4 EN",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "6823815994",
+    "_askToBuyEnabled" : false,
+    "_billingGracePeriodEnabled" : false,
+    "_billingIssuesEnabled" : false,
+    "_developerTeamID" : "373L42X6N5",
+    "_disableDialogs" : false,
+    "_failTransactionsEnabled" : false,
+    "_lastSynchronizedDate" : 817886101.52229905,
+    "_locale" : "en_US",
+    "_renewalBillingIssuesEnabled" : false,
+    "_storefront" : "SAU",
+    "_storeKitErrors" : [
+
+    ],
+    "_timeRate" : 0
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "22486451",
+      "localizations" : [
+        {
+          "description" : "",
+          "displayName" : "اشتراكات",
+          "locale" : "ar"
+        }
+      ],
+      "name" : "Albayan Magazine digital Subscriptions",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "billingPlans" : [
+            {
+              "billingPlanType" : "BILLED_UPFRONT",
+              "commitmentDisplayPrice" : "134.99",
+              "displayPrice" : "134.99",
+              "internalID" : "6823823222_BILLED_UPFRONT",
+              "isEnabled" : true
+            }
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "134.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6823823222",
+          "introductoryOffers" : [
+
+          ],
+          "localizations" : [
+            {
+              "description" : "Albayan issues and articles on app and website",
+              "displayName" : "Albayan Annual Subscription",
+              "locale" : "en_US"
+            },
+            {
+              "description" : "أعداد ومقالات مجلة البيان عبر التطبيق والموقع",
+              "displayName" : "الاشتراك السنوي في مجلة البيان",
+              "locale" : "ar"
+            }
+          ],
+          "productID" : "albayan.magazine.annual",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Albayan Magazine Annual",
+          "subscriptionGroupID" : "22486451",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "billingPlans" : [
+            {
+              "billingPlanType" : "BILLED_UPFRONT",
+              "commitmentDisplayPrice" : "39.99",
+              "displayPrice" : "39.99",
+              "internalID" : "6823817911_BILLED_UPFRONT",
+              "isEnabled" : true
+            }
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "39.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6823817911",
+          "introductoryOffers" : [
+
+          ],
+          "localizations" : [
+            {
+              "description" : "Access Mag issues, articles during your subscription",
+              "displayName" : "Albayan Monthly Subscription",
+              "locale" : "en_US"
+            },
+            {
+              "description" : "الوصول إلى أعداد مجلة البيان ومقالاتها  مدة الاشتراك",
+              "displayName" : "الاشتراك الشهري في مجلة البيان",
+              "locale" : "ar"
+            }
+          ],
+          "productID" : "albayan.magazine.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Albayan Magazine Monthly",
+          "subscriptionGroupID" : "22486451",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "billingPlans" : [
+            {
+              "billingPlanType" : "BILLED_UPFRONT",
+              "commitmentDisplayPrice" : "27.0",
+              "displayPrice" : "27.0",
+              "internalID" : "6823821854_BILLED_UPFRONT",
+              "isEnabled" : true
+            }
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "27.0",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6823821854",
+          "introductoryOffers" : [
+
+          ],
+          "localizations" : [
+            {
+              "description" : "Albayan issues and articles on app and website",
+              "displayName" : "Albayan Quarterly Subscription",
+              "locale" : "en_US"
+            },
+            {
+              "description" : "أعداد ومقالات مجلة البيان عبر التطبيق والموقع",
+              "displayName" : "الاشتراك ربع السنوي في مجلة البيان",
+              "locale" : "ar"
+            }
+          ],
+          "productID" : "albayan.magazine.quarterly",
+          "recurringSubscriptionPeriod" : "P3M",
+          "referenceName" : "Albayan Magazine Quarterly",
+          "subscriptionGroupID" : "22486451",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "billingPlans" : [
+            {
+              "billingPlanType" : "BILLED_UPFRONT",
+              "commitmentDisplayPrice" : "67.0",
+              "displayPrice" : "67.0",
+              "internalID" : "6823822901_BILLED_UPFRONT",
+              "isEnabled" : true
+            }
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "67.0",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6823822901",
+          "introductoryOffers" : [
+
+          ],
+          "localizations" : [
+            {
+              "description" : "Albayan issues and articles on app and website",
+              "displayName" : "Albayan Semiannual Subscription",
+              "locale" : "en_US"
+            },
+            {
+              "description" : "أعداد ومقالات مجلة البيان عبر التطبيق والموقع",
+              "displayName" : "الاشتراك نصف السنوي في مجلة البيان",
+              "locale" : "ar"
+            }
+          ],
+          "productID" : "albayan.magazine.semiannual",
+          "recurringSubscriptionPeriod" : "P6M",
+          "referenceName" : "Albayan Magazine Semiannual",
+          "subscriptionGroupID" : "22486451",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 5,
+    "minor" : 0
+  }
+}

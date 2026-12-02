@@ -117,6 +117,8 @@ class AppStoreOrderPaymentService implements OrderPaymentStore {
     final pending = _PendingPayment(productId, order.id);
     _pending = pending;
     await SharedPrefHelper.savePendingStoreOrder(productId, order.id);
+    _log('pay: order=${order.id} product=$productId '
+        'token=${_uuidOrNull(order.id)}');
 
     try {
       await _iap.buyConsumable(
@@ -126,9 +128,11 @@ class AppStoreOrderPaymentService implements OrderPaymentStore {
         ),
       );
     } catch (e) {
+      _log('buyConsumable threw: $e');
       if (identical(_pending, pending)) _pending = null;
       throw StorePurchaseException(StorePurchaseFailure.failed, '$e');
     }
+    _log('payment sheet closed; waiting for the transaction');
     return pending.completer.future;
   }
 
@@ -171,6 +175,12 @@ class AppStoreOrderPaymentService implements OrderPaymentStore {
   // ── Transaction handling ──────────────────────────────────────
 
   void _onPurchases(List<PurchaseDetails> purchases) {
+    for (final p in purchases) {
+      _log('stream: product=${p.productID} status=${p.status.name} '
+          'id=${p.purchaseID} '
+          'token=${p is SK2PurchaseDetails ? p.appAccountToken : null} '
+          'error=${p.error?.message}');
+    }
     final mine = purchases
         .where((p) => StoreOrderConfig.isOrderProduct(p.productID))
         .toList();
@@ -198,7 +208,11 @@ class AppStoreOrderPaymentService implements OrderPaymentStore {
         ? candidate
         : null;
 
+    _log('handle: in-progress=${_pending?.orderId} '
+        'matched=${pending != null}');
+
     void fail(StorePurchaseException e) {
+      _log('failed: ${e.reason.name} ${e.message ?? ''}');
       if (pending == null) return;
       if (identical(_pending, pending)) _pending = null;
       pending.completer.completeError(e);
@@ -236,6 +250,7 @@ class AppStoreOrderPaymentService implements OrderPaymentStore {
         final CheckoutOrderModel order;
         try {
           final sk2 = p is SK2PurchaseDetails ? p.sk2Transaction : null;
+          _log('verify: sending transaction ${p.purchaseID}');
           order = await _api.verifyApplePayment(
             orderId: _orderIdFor(p.productID, token, pending?.orderId),
             productId: p.productID,
@@ -252,8 +267,15 @@ class AppStoreOrderPaymentService implements OrderPaymentStore {
           );
           return;
         }
-        // Finish only once the backend has the transaction.
-        await _iap.completePurchase(p);
+        _log('verify: ok order=${order.id} '
+            'payment_status=${order.paymentStatus}');
+        // Finish only once the backend has the transaction; the order is
+        // already paid, so a failed finish doesn't fail the payment.
+        try {
+          await _iap.completePurchase(p);
+        } catch (e) {
+          debugPrint('IAP order finish failed for ${p.productID}: $e');
+        }
         await SharedPrefHelper.clearPendingStoreOrder(p.productID);
         if (pending != null) {
           if (identical(_pending, pending)) _pending = null;
@@ -279,6 +301,12 @@ class AppStoreOrderPaymentService implements OrderPaymentStore {
       return appAccountToken;
     }
     return pendingOrderId ?? SharedPrefHelper.getPendingStoreOrder(productId);
+  }
+
+  /// Purchase-flow trace, shown in the Xcode / flutter console in debug
+  /// builds only.
+  static void _log(String message) {
+    if (kDebugMode) debugPrint('IAP order $message');
   }
 
   /// StoreKit only accepts a UUID as appAccountToken.

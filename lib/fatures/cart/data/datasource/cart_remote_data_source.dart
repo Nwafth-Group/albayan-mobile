@@ -8,6 +8,7 @@ import 'package:albayan/utils/constants.dart';
 import '../models/cart_model.dart';
 import '../models/cart_payment_method.dart';
 import '../models/checkout_order_model.dart';
+import '../../../library/utils/library_events.dart';
 import '../../utils/cart_events.dart';
 
 abstract class CartRemoteDataSource {
@@ -45,8 +46,10 @@ abstract class CartRemoteDataSource {
   Future<CheckoutOrderModel> checkout(CartPaymentMethod paymentMethod);
 
   /// POST /reader/payments/apple/verify
-  /// body: { "order_id", "platform": "ios", "provider_transaction_id",
-  ///         "original_transaction_id", "product_id", "receipt_data" }
+  /// body: { "order_id", "platform": "ios", "transaction_id",
+  ///         "original_transaction_id", "product_id",
+  ///         "signed_transaction_info" / "receipt_data" (JWS) }
+  /// response: { "data": { "already_verified", "order": {...} } }
   /// Sends the App Store transaction (StoreKit 2 JWS) that paid a pending
   /// `apple_iap` order. Returns the order, now paid.
   Future<CheckoutOrderModel> verifyApplePayment({
@@ -59,7 +62,8 @@ abstract class CartRemoteDataSource {
 
   /// POST /reader/payments/google/verify
   /// body: { "order_id", "platform": "android", "product_id",
-  ///         "provider_transaction_id", "receipt_data" }
+  ///         "transaction_id" (GPA…), "purchase_token" / "receipt_data" }
+  /// response: { "data": { "already_verified", "order": {...} } }
   /// Sends the Play purchase (its purchase token) that paid a pending
   /// `google_play_iap` order. Returns the order, now paid.
   Future<CheckoutOrderModel> verifyGooglePayment({
@@ -153,6 +157,9 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
     );
     final data = response['data'];
     CartEvents.notifyChanged();
+    // A non-store checkout is paid on the spot (store orders are paid on
+    // verify, which notifies again).
+    LibraryEvents.notifyChanged();
     if (data is Map<String, dynamic>) {
       return CheckoutOrderModel.fromJson(data);
     }
@@ -177,17 +184,20 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
       data: {
         'order_id': ?orderId,
         'platform': 'ios',
+        'transaction_id': ?transactionId,
         'provider_transaction_id': ?transactionId,
         'original_transaction_id': ?originalTransactionId,
         'product_id': productId,
+        // StoreKit 2 JWS; `receipt_data` is the backend's alias for it.
+        'signed_transaction_info': receiptData,
         'receipt_data': receiptData,
       },
     );
+    // Paid: the content is now in the library and out of the cart.
     CartEvents.notifyChanged();
-    final data = response['data'];
-    if (data is Map<String, dynamic>) {
-      return CheckoutOrderModel.fromJson(data);
-    }
+    LibraryEvents.notifyChanged();
+    final order = _verifiedOrder(response['data']);
+    if (order != null) return CheckoutOrderModel.fromJson(order);
     return CheckoutOrderModel(
       id: orderId ?? '',
       orderNumber: '',
@@ -208,19 +218,30 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
         'order_id': ?orderId,
         'platform': 'android',
         'product_id': productId,
+        'transaction_id': ?playOrderId,
         'provider_transaction_id': ?playOrderId,
+        'purchase_token': purchaseToken,
         'receipt_data': purchaseToken,
       },
     );
+    // Paid: the content is now in the library and out of the cart.
     CartEvents.notifyChanged();
-    final data = response['data'];
-    if (data is Map<String, dynamic>) {
-      return CheckoutOrderModel.fromJson(data);
-    }
+    LibraryEvents.notifyChanged();
+    final order = _verifiedOrder(response['data']);
+    if (order != null) return CheckoutOrderModel.fromJson(order);
     return CheckoutOrderModel(
       id: orderId ?? '',
       orderNumber: '',
       summary: CartSummaryModel.empty,
     );
+  }
+
+  /// The verify endpoints answer `data: { already_verified, order: {...} }`;
+  /// a bare order in `data` is accepted too.
+  static Map<String, dynamic>? _verifiedOrder(dynamic data) {
+    if (data is! Map<String, dynamic>) return null;
+    final order = data['order'];
+    if (order is Map<String, dynamic>) return order;
+    return data.containsKey('payment_status') ? data : null;
   }
 }

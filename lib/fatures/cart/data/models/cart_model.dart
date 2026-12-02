@@ -50,6 +50,22 @@ class CartSummaryModel {
 
   static const empty = CartSummaryModel();
 
+  /// What an App Store / Google Play order actually costs: the store price
+  /// already includes VAT and coupons don't apply, so the backend charges
+  /// `subtotal - offer_discount` with no tax (backend item 3). `GET
+  /// /reader/cart` doesn't know the platform, so its summary still has VAT.
+  CartSummaryModel forStoreOrder() {
+    final total = subtotal - offerDiscount;
+    return CartSummaryModel(
+      subtotal: subtotal,
+      offerDiscount: offerDiscount,
+      totalAmount: total < 0 ? 0 : total,
+      currency: currency,
+      appleProductId: appleProductId,
+      googleProductId: googleProductId,
+    );
+  }
+
   factory CartSummaryModel.fromJson(Map<String, dynamic> json) {
     return CartSummaryModel(
       subtotal: _parseNum(json['subtotal']),

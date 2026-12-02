@@ -15,7 +15,9 @@ import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/custom_button.dart';
 import '../../../widgets/empty_state.dart';
 import '../../../widgets/loading_widget.dart';
+import '../../../utils/helpers.dart';
 import '../data/datasource/cart_remote_data_source.dart';
+import '../data/datasource/order_payment_store.dart';
 import '../data/models/cart_item_model.dart';
 import '../utils/cart_events.dart';
 import 'confirm_order_screen.dart';
@@ -112,9 +114,19 @@ class _CartViewState extends State<_CartView> {
     });
   }
 
+  /// iOS / Android: the cart is paid through the App Store / Google Play.
+  static final bool _storeCheckout = OrderPaymentStore.current != null;
+
   void _checkout(BuildContext context, CartState state) {
     final summary = state.cart.summary;
     final cartCubit = context.read<CartCubit>();
+
+    // A store purchase is one store product, so a store order holds one
+    // item (the backend returns no product id for bigger carts).
+    if (_storeCheckout && state.cart.items.length > 1) {
+      Helpers.showError(AppStrings.storeSingleItemOnly.tr());
+      return;
+    }
 
     AppNavigator.push(
       ConfirmOrderScreen(
@@ -224,16 +236,26 @@ class _CartViewState extends State<_CartView> {
                                 onRemove: () => _removeItem(context, item),
                               ),
                             const SizedBox(height: AppDimensions.paddingSmall),
-                            PromoCodeField(
-                              controller: _promoController,
-                              applied: couponApplied,
-                              isLoading: _promoBusy,
-                              errorText: _promoError,
-                              onApply: _applyPromo,
-                              onRemove: _removePromo,
+                            // Coupons don't apply to App Store / Google Play
+                            // orders (backend item 3).
+                            if (!_storeCheckout) ...[
+                              PromoCodeField(
+                                controller: _promoController,
+                                applied: couponApplied,
+                                isLoading: _promoBusy,
+                                errorText: _promoError,
+                                onApply: _applyPromo,
+                                onRemove: _removePromo,
+                              ),
+                              const SizedBox(
+                                height: AppDimensions.paddingLarge,
+                              ),
+                            ],
+                            OrderSummaryCard(
+                              summary: _storeCheckout
+                                  ? summary.forStoreOrder()
+                                  : summary,
                             ),
-                            const SizedBox(height: AppDimensions.paddingLarge),
-                            OrderSummaryCard(summary: summary),
                           ],
                         ),
                       ),

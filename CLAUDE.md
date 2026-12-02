@@ -74,7 +74,10 @@ Shared, reusable UI widgets (buttons, cards, dialogs, empty states, app bar, bot
 
 ### Localization
 
-Uses `easy_localization` with `en` and `ar` locales, translation JSON in `assets/translations/{en,ar}.json`, loaded/wrapped around `MyApp` in `main.dart`. All user-facing strings should be added as keys in both JSON files and referenced via `AppStrings` constants + `.tr()`.
+Uses `easy_localization` (`AppStrings` constants + `.tr()`), but translations are **loaded from the API**, not from bundled assets:
+- `lib/utils/localization/api_translations_loader.dart` — custom `AssetLoader` fetching `GET /public/translations?scope=mobile&locale=<code>`, cached per language in `SharedPreferences` (cache returned immediately, refreshed in the background).
+- `lib/utils/localization/app_languages.dart` — supported locales + `rtl`/`ltr` direction from `GET /public/languages` (cached; `main.dart` rebuilds `EasyLocalization`/`MaterialApp` when it changes).
+- `assets/translations/{en,ar}.json` are kept in the repo as the master copy but are **not bundled** (commented out in `pubspec.yaml`). When adding a key: add it to `AppStrings` and both JSON files, then upload the JSON files in Admin Panel → Languages → Mobile App, otherwise the key shows untranslated.
 
 ### App entry / startup flow
 

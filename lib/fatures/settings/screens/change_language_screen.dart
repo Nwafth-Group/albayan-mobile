@@ -14,6 +14,7 @@ import 'package:hugeicons/hugeicons.dart';
 import '../../../utils/api_client.dart';
 import '../../../utils/constants.dart';
 import '../../../utils/helpers.dart';
+import '../../../utils/localization/app_languages.dart';
 import '../../../utils/shared_pref_helper.dart';
 import '../../../widgets/custom_button.dart';
 import '../../../widgets/empty_state.dart';
@@ -53,12 +54,9 @@ class _ChangeLanguageBodyState extends State<_ChangeLanguageBody> {
   Future<void> _select(LanguageModel language) async {
     if (language.code == context.locale.languageCode) return;
 
-    // The app only ships translations for its supported locales; other
-    // languages returned by the API can't be applied yet.
-    final supported = context.supportedLocales.any(
-      (l) => l.languageCode == language.code,
-    );
-    if (!supported) {
+    // Every active API language is supported (translations are fetched
+    // per language); only ones Flutter itself can't render are skipped.
+    if (!AppLanguages.isSupported(language.code)) {
       Helpers.showError(AppStrings.featureComingSoon.tr());
       return;
     }
@@ -67,6 +65,13 @@ class _ChangeLanguageBodyState extends State<_ChangeLanguageBody> {
     if (!mounted) return;
     await context.setLocale(Locale(language.code));
     if (mounted) setState(() {});
+
+    // Sync the preference to the user's profile (emails, notifications).
+    if (SharedPrefHelper.isLoggedIn()) {
+      LanguageRemoteDataSource(
+        ApiService(),
+      ).updateProfileLanguage(language.code).catchError((_) {});
+    }
   }
 
   @override

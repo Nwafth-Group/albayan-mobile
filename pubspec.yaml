@@ -2,13 +2,15 @@ name: albayan
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.0.0+4
+version: 1.0.1+6
 
 environment:
   sdk: ^3.11.4
 
 dependencies:
   flutter:
+    sdk: flutter
+  flutter_localizations:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
@@ -58,7 +60,10 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/translations/
+    # UI translations now come from the API (`ApiTranslationsLoader`).
+    # The JSON files are kept in assets/translations/ for reference /
+    # re-enabling, but are no longer bundled with the app.
+    # - assets/translations/
     - assets/images/
     - assets/icons/
 

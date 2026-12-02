@@ -41,6 +41,60 @@ class SharedPrefHelper {
     return _prefs.getString(_lngKey);
   }
 
+  // ── App languages (from /public/languages) ────────────────────
+  static const String _languagesKey = 'app_languages';
+
+  /// Cached `[{code, direction}]` list of the active languages, so new
+  /// languages added from the Admin Panel are known on the next launch.
+  static List<Map<String, String>>? getCachedLanguages() {
+    try {
+      final raw = _prefs.getString(_languagesKey);
+      if (raw == null) return null;
+      return (jsonDecode(raw) as List)
+          .map((e) => (e as Map).map((k, v) => MapEntry('$k', '$v')))
+          .toList();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> saveCachedLanguages(
+    List<Map<String, String>> languages,
+  ) async {
+    await _prefs.setString(_languagesKey, jsonEncode(languages));
+  }
+
+  // ── UI translations (from /public/translations) ───────────────
+  static String _translationsKey(String code) => 'translations_mobile_$code';
+  static String _translationsEtagKey(String code) =>
+      'translations_mobile_${code}_etag';
+
+  static Map<String, dynamic>? getCachedTranslations(String code) {
+    try {
+      final raw = _prefs.getString(_translationsKey(code));
+      if (raw == null) return null;
+      return jsonDecode(raw) as Map<String, dynamic>;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static String? getTranslationsEtag(String code) =>
+      _prefs.getString(_translationsEtagKey(code));
+
+  static Future<void> saveCachedTranslations(
+    String code,
+    Map<String, dynamic> translations, {
+    String? etag,
+  }) async {
+    await _prefs.setString(_translationsKey(code), jsonEncode(translations));
+    if (etag != null && etag.isNotEmpty) {
+      await _prefs.setString(_translationsEtagKey(code), etag);
+    } else {
+      await _prefs.remove(_translationsEtagKey(code));
+    }
+  }
+
   // ── User ──────────────────────────────────────────────────────
   static Future<void> saveUser(UserModel user) async {
     await _prefs.setString(_userKey, jsonEncode(user.toJson()));

@@ -23,4 +23,13 @@ class LanguageRemoteDataSource {
         .map((e) => LanguageModel.fromJson(e as Map<String, dynamic>))
         .toList();
   }
+
+  /// Saves a logged-in user's language on the backend (localized emails,
+  /// notifications, …). `language` must be an active `/public/languages` code.
+  Future<void> updateProfileLanguage(String language) async {
+    await _api.post(
+      ApiConstants.updateProfileLanguage,
+      data: {'language': language},
+    );
+  }
 }

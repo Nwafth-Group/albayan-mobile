@@ -340,6 +340,7 @@
   "play_order_not_available": "This order can't be paid through Google Play right now. Please try again later.",
   "order_payment_verifying_android": "Paid through Google Play — we're confirming your order. The content will be added to your library automatically shortly.",
   "play_order_already_owned": "A previous payment hasn't been confirmed yet. Tap “Restore Purchases” in Settings, then try again.",
+  "store_single_item_only": "On this device, each order can contain one item. Keep one item in your cart, then check out.",
   "cart_type_book": "Book",
   "cart_type_article": "Article",
   "cart_type_issue": "Issues",
@@ -600,5 +601,14 @@
   "terms_of_use": "Terms of Use (EULA)",
   "play_store_unavailable": "Google Play is not available right now. Make sure you are signed in to the Play Store and try again.",
   "play_product_not_found": "This plan is not available on Google Play yet.",
-  "sub_auto_renew_notice_android": "Payment is charged to your Google Play account at confirmation of purchase. The subscription renews automatically unless cancelled before the end of the current period. You can manage or cancel it anytime from Subscriptions in the Google Play Store."
+  "sub_auto_renew_notice_android": "Payment is charged to your Google Play account at confirmation of purchase. The subscription renews automatically unless cancelled before the end of the current period. You can manage or cancel it anytime from Subscriptions in the Google Play Store.",
+  "sub_managed_elsewhere_title": "Subscription managed elsewhere",
+  "sub_managed_elsewhere_desc": "Your current subscription was purchased through {store}. You can upgrade, change or cancel it from there. Your access works on all your devices.",
+  "store_name_app_store": "the App Store on your iPhone or iPad",
+  "store_name_google_play": "Google Play on your Android device",
+  "store_name_web": "the Albayan website",
+  "got_it": "Got it",
+  "cancel_auto_renew": "Cancel Auto-Renewal",
+  "cancel_auto_renew_confirm": "Your subscription will stay active until its end date and won't renew after that.",
+  "auto_renew_cancelled": "Auto-renewal has been cancelled."
 }

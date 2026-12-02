@@ -6,6 +6,8 @@
 import 'package:albayan/fatures/onboarding/data/language_model.dart';
 import 'package:albayan/fatures/onboarding/data/language_remote_datasource.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../utils/localization/app_languages.dart';
 import 'language_state.dart';
 
 class LanguageCubit extends Cubit<LanguageState> {
@@ -17,6 +19,8 @@ class LanguageCubit extends Cubit<LanguageState> {
     emit(const LanguageLoading());
     try {
       final languages = await _dataSource.getLanguages(search: search);
+      // Keep the app's supported languages in sync with the API.
+      if (search.isEmpty) AppLanguages.register(languages);
 
       // Pre-select English by default
       final defaultLang = languages.firstWhere(

@@ -75,6 +75,23 @@ class _SubscriptionsView extends StatelessWidget {
     }
   }
 
+  Future<void> _cancelAutoRenew(BuildContext context) async {
+    final cubit = context.read<SubscriptionsCubit>();
+    final confirmed = await showSettingsSheet(
+      context,
+      title: AppStrings.cancelAutoRenew.tr(),
+      message: AppStrings.cancelAutoRenewConfirm.tr(),
+      primaryText: AppStrings.cancelAutoRenew.tr(),
+      secondaryText: AppStrings.cancel.tr(),
+    );
+    if (confirmed != true || !context.mounted) return;
+    Helpers.showLoadingDialog(context);
+    final ok = await cubit.cancelAutoRenew();
+    if (!context.mounted) return;
+    Helpers.hideLoadingDialog(context);
+    if (ok) Helpers.showInfo(context, AppStrings.autoRenewCancelled.tr());
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<SubscriptionsCubit, SubscriptionsState>(
@@ -140,13 +157,38 @@ class _SubscriptionsView extends StatelessWidget {
                   _SubscriptionCard(
                     subscription: current!,
                     plan: state.currentPlan,
+                    storePrice: state.storePrices[current.planId],
                   ),
+                  // Web subscriptions are billed by the backend, so it can
+                  // stop their renewal; store ones are cancelled in the store.
+                  if (current.isActive &&
+                      current.isAutoRenew &&
+                      current.platform == 'web')
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: TextButton(
+                        onPressed: () => _cancelAutoRenew(context),
+                        child: Text(
+                          AppStrings.cancelAutoRenew.tr(),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.primary,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
           },
           bottomNavigationBar: !loaded
               ? null
+              : subscriptionManagedElsewhere(current)
+              // Bought through another store — no buying here, just why.
+              ? _ManagedElsewhereNotice(
+                  message: subscriptionManagedElsewhereMessage(current),
+                )
               : current?.isActive == true &&
                     FeatureFlags.manageSubscriptionEnabled &&
                     current?.platform != null &&
@@ -169,6 +211,42 @@ class _SubscriptionsView extends StatelessWidget {
                 ),
         );
       },
+    );
+  }
+}
+
+class _ManagedElsewhereNotice extends StatelessWidget {
+  final String message;
+  const _ManagedElsewhereNotice({required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.accentPale,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.info_outline, size: 18, color: AppColors.primary),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textPrimary,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -201,7 +279,15 @@ class _SubscriptionCard extends StatelessWidget {
   final UserSubscriptionModel subscription;
   final SubscriptionPlanModel? plan;
 
-  const _SubscriptionCard({required this.subscription, this.plan});
+  /// The store's localized price, shown instead of the backend's SAR
+  /// price when this subscription is sold through the device's store.
+  final String? storePrice;
+
+  const _SubscriptionCard({
+    required this.subscription,
+    this.plan,
+    this.storePrice,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -268,6 +354,9 @@ class _SubscriptionCard extends StatelessWidget {
           SubscriptionPlanCard(
             price: s.price ?? plan?.price,
             currency: s.currency ?? plan?.currency,
+            priceLabel: s.platform == SubscriptionStore.current?.platform
+                ? storePrice
+                : null,
             title: s.planName,
             period: subscriptionDurationLabel(s.duration, s.durationMonths),
             features: plan != null

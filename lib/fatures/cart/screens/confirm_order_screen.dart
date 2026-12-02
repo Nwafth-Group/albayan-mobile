@@ -120,6 +120,20 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
   /// price tier, and the backend marks it paid once it verifies the
   /// purchase.
   Future<void> _checkoutWithStore(OrderPaymentStore store) async {
+    // No store product for this cart (item not sold in the store, or more
+    // than one item) — don't create an order that can't be paid.
+    final summary = widget.summary.forStoreOrder();
+    if (store.productIdOf(summary) == null && summary.totalAmount > 0) {
+      Helpers.showError(
+        (widget.items.length > 1
+                ? AppStrings.storeSingleItemOnly
+                : _isIOS
+                ? AppStrings.storeOrderNotAvailable
+                : AppStrings.playOrderNotAvailable)
+            .tr(),
+      );
+      return;
+    }
     try {
       var order = await _cartDataSource.checkout(store.paymentMethod);
       // A free order (e.g. a 100% coupon) comes back already paid.
@@ -127,6 +141,8 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
         order = await store.pay(order);
       }
       widget.onCheckoutComplete?.call();
+      debugPrint('IAP order checkout done: payment_status='
+          '${order.paymentStatus} mounted=$mounted');
       if (!mounted) return;
       if (!_isPaid(order)) {
         Helpers.showError(AppStrings.paymentNotCompleted.tr());
@@ -134,6 +150,7 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
       }
       AppNavigator.pushReplacement(PaymentSuccessScreen(order: order));
     } on StorePurchaseException catch (e) {
+      debugPrint('IAP order checkout failed: ${e.reason.name} ${e.message}');
       if (!mounted) return;
       switch (e.reason) {
         case StorePurchaseFailure.cancelled:
@@ -172,8 +189,9 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
                 : AppStrings.somethingWentWrong.tr(),
           );
       }
-    } catch (_) {
+    } catch (e) {
       // ApiService already surfaced the error via a snackbar.
+      debugPrint('IAP order checkout error: $e');
     }
   }
 
@@ -268,7 +286,11 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
                       ),
                     ),
                     const SizedBox(height: AppDimensions.paddingLarge),
-                    OrderSummaryCard(summary: widget.summary),
+                    OrderSummaryCard(
+                      summary: _store == null
+                          ? widget.summary
+                          : widget.summary.forStoreOrder(),
+                    ),
                   ],
                 ),
               ),

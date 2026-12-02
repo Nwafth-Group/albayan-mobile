@@ -28,6 +28,7 @@ class CartCubit extends Cubit<CartState> {
   @override
   Future<void> close() {
     _cartChangesSub?.cancel();
+    _reconcileTimer?.cancel();
     return super.close();
   }
 
@@ -52,19 +53,44 @@ class CartCubit extends Cubit<CartState> {
 
   Future<void>? _silentRefresh;
 
+  /// A change was signalled while a refresh was in flight: that response
+  /// may predate it, so fetch once more when it lands.
+  bool _refreshAgain = false;
+
+  /// Bumped whenever the cart is set locally (e.g. cleared after a paid
+  /// order) so responses requested before that are dropped, not shown.
+  int _generation = 0;
+
+  Timer? _reconcileTimer;
+
   /// Re-fetches the cart without switching the screen to the full loading
-  /// state — used after a mutation (remove item / coupon) so the list stays
-  /// on screen while the summary (totals, coupon) refreshes underneath it.
-  /// Calls made while one is in flight share it instead of re-fetching.
-  Future<void> _refreshSilently() =>
-      _silentRefresh ??= _doRefreshSilently().whenComplete(
-        () => _silentRefresh = null,
-      );
+  /// state — used after a mutation (remove item / coupon / a paid order) so
+  /// the list stays on screen while the summary refreshes underneath it.
+  /// Calls made while one is in flight don't start a parallel request; they
+  /// make it fetch once more afterwards, so the last result is always fresh.
+  Future<void> _refreshSilently() {
+    final running = _silentRefresh;
+    if (running != null) {
+      _refreshAgain = true;
+      return running;
+    }
+    return _silentRefresh = _runSilentRefreshes().whenComplete(
+      () => _silentRefresh = null,
+    );
+  }
+
+  Future<void> _runSilentRefreshes() async {
+    do {
+      _refreshAgain = false;
+      await _doRefreshSilently();
+    } while (_refreshAgain && !isClosed);
+  }
 
   Future<void> _doRefreshSilently() async {
+    final generation = _generation;
     try {
       final cart = await dataSource.getCart();
-      if (isClosed) return;
+      if (isClosed || generation != _generation) return;
       emit(
         state.copyWith(
           status: cart.isEmpty ? CartStatus.empty : CartStatus.success,
@@ -72,7 +98,7 @@ class CartCubit extends Cubit<CartState> {
         ),
       );
     } catch (e) {
-      if (isClosed) return;
+      if (isClosed || generation != _generation) return;
       emit(state.copyWith(status: CartStatus.failure, error: e.toString()));
     }
   }
@@ -165,9 +191,17 @@ class CartCubit extends Cubit<CartState> {
   /// order should always leave the cart empty, so this clears it immediately
   /// (instead of waiting on a round trip) and then reconciles with the
   /// server in the background in case anything was left behind.
-  /// Checkout already fires [CartEvents.notifyChanged], which re-fetches
-  /// the cart — this only clears the list right away.
+  ///
+  /// Requests already in flight carry the pre-payment cart, so they're
+  /// dropped; the cart is then re-fetched now and once more shortly after,
+  /// in case the server finishes clearing it a moment later.
   void clearAfterCheckout() {
+    _generation++;
     emit(state.copyWith(status: CartStatus.empty, cart: CartModel.empty));
+    _refreshSilently();
+    _reconcileTimer?.cancel();
+    _reconcileTimer = Timer(const Duration(seconds: 3), () {
+      if (!isClosed) _refreshSilently();
+    });
   }
 }

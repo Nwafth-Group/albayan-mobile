@@ -124,6 +124,16 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
   /// receives the store's proof of purchase.
   Future<bool> purchase(SubscriptionPlanModel plan) async {
     if (state.isPurchasing) return false;
+    // An active subscription from another store (or the web) can't be
+    // replaced from here — buying would bill the reader twice.
+    final current = state.current;
+    final store = SubscriptionStore.current;
+    if (store != null &&
+        current != null &&
+        current.isActive &&
+        current.platform != store.platform) {
+      return false;
+    }
     emit(state.copyWith(isPurchasing: true, error: null));
     try {
       final store = SubscriptionStore.current;
@@ -152,6 +162,29 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
       }
       return false;
     }
+  }
+
+  /// Re-sends this store's subscriptions to the backend (App Review
+  /// guideline 3.1.1). Returns how many were restored; throws
+  /// [StorePurchaseException].
+  Future<int> restorePurchases() async {
+    final store = SubscriptionStore.current;
+    if (store == null) return 0;
+    final restored = await store.restore(languageCode: languageCode);
+    await refresh();
+    return restored.length;
+  }
+
+  /// Stops auto-renewal of a subscription the backend bills itself (web).
+  /// Errors are shown by `ApiService.post`; returns true on success.
+  Future<bool> cancelAutoRenew() async {
+    try {
+      await dataSource.cancelAutoRenew();
+    } catch (_) {
+      return false;
+    }
+    await refresh();
+    return true;
   }
 
   static String get _platform {

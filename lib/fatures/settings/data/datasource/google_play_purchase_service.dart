@@ -100,6 +100,13 @@ class GooglePlayPurchaseService implements SubscriptionStore {
     final missing = ids.difference(_offers.keys.toSet());
     if (missing.isNotEmpty && await _iap.isAvailable()) {
       final response = await _iap.queryProductDetails(missing);
+      if (response.error != null) {
+        // e.g. BILLING_UNAVAILABLE: Play's own reason is in `details`.
+        debugPrint(
+          'Play products query failed: ${response.error!.code} '
+          '${response.error!.message} ${response.error!.details}',
+        );
+      }
       if (response.notFoundIDs.isNotEmpty) {
         debugPrint('Play products not found: ${response.notFoundIDs}');
       }
@@ -341,7 +348,20 @@ class GooglePlayPurchaseService implements SubscriptionStore {
       case PurchaseStatus.restored:
         final languageCode = pending?.languageCode ?? lang;
         try {
-          final sub = await _deliver(p, languageCode: languageCode);
+          final sub = await _deliver(
+            p,
+            languageCode: languageCode,
+            interactive: pending != null,
+          );
+          if (sub == null) {
+            // A restored purchase with nothing active behind it.
+            if (pending != null) {
+              throw const StorePurchaseException(
+                StorePurchaseFailure.serverRejected,
+              );
+            }
+            return;
+          }
           // Acknowledge only once the backend has the purchase.
           if (p.pendingCompletePurchase) await _iap.completePurchase(p);
           _restored?.add(sub);
@@ -367,30 +387,32 @@ class GooglePlayPurchaseService implements SubscriptionStore {
 
   /// Sends a Play purchase token to the backend, which verifies it with the
   /// Google Play Developer API.
-  Future<UserSubscriptionModel> _deliver(
+  Future<UserSubscriptionModel?> _deliver(
     PurchaseDetails p, {
     required String languageCode,
+    required bool interactive,
   }) async {
     if (!SharedPrefHelper.isLoggedIn()) {
       throw const StorePurchaseException(StorePurchaseFailure.failed);
     }
 
-    var planId = _planIdByProduct[p.productID];
-    if (planId == null) {
-      _registerPlans(await _api.getPlans(languageCode: languageCode));
-      planId = _planIdByProduct[p.productID];
-    }
-    if (planId == null) {
-      throw const StorePurchaseException(StorePurchaseFailure.productNotFound);
-    }
-
-    return _api.purchase(
-      planId: planId,
+    // Play order id (`GPA.1234-…`); renewals append `..0`, `..1`, ….
+    final orderId = p.purchaseID;
+    return syncStoreTransaction(
+      _api,
+      isRestore: p.status == PurchaseStatus.restored && !interactive,
+      interactive: interactive,
+      resolvePlanId: () async {
+        if (_planIdByProduct[p.productID] == null) {
+          _registerPlans(await _api.getPlans(languageCode: languageCode));
+        }
+        return _planIdByProduct[p.productID];
+      },
       platform: platform,
       languageCode: languageCode,
       productId: p.productID,
-      // Play order id (`GPA.1234-…`); renewals append `..0`, `..1`, ….
-      providerTransactionId: p.purchaseID,
+      providerTransactionId: orderId,
+      originalTransactionId: orderId?.split('..').first,
       // The purchase token identifies the subscription for the Play
       // Developer API (`purchases.subscriptionsv2.get`).
       receiptData: p.verificationData.serverVerificationData,

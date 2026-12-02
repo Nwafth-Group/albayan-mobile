@@ -268,9 +268,28 @@ class AppStorePurchaseService implements SubscriptionStore {
       case PurchaseStatus.restored:
         final languageCode = pending?.languageCode ?? lang;
         try {
-          final sub = await _deliver(p, languageCode: languageCode);
-          // Finish only once the backend has the transaction.
-          await _iap.completePurchase(p);
+          final sub = await _deliver(
+            p,
+            languageCode: languageCode,
+            interactive: pending != null,
+          );
+          if (sub == null) {
+            // A restored transaction with nothing active behind it.
+            if (pending != null) {
+              throw const StorePurchaseException(
+                StorePurchaseFailure.serverRejected,
+              );
+            }
+            return;
+          }
+          // Finish only once the backend has the transaction. The backend
+          // already activated it, so a failed finish (e.g. a local Xcode
+          // StoreKit transaction with id 0) doesn't fail the purchase.
+          try {
+            await _iap.completePurchase(p);
+          } catch (e) {
+            debugPrint('IAP finish failed for ${p.productID}: $e');
+          }
           _restored?.add(sub);
           if (pending != null) {
             _pendingBuy = null;
@@ -292,10 +311,12 @@ class AppStorePurchaseService implements SubscriptionStore {
     }
   }
 
-  /// Sends a verified App Store transaction to the backend.
-  Future<UserSubscriptionModel> _deliver(
+  /// Sends a verified App Store transaction to the backend, which looks it
+  /// up with the App Store Server API (`provider_transaction_id`).
+  Future<UserSubscriptionModel?> _deliver(
     PurchaseDetails p, {
     required String languageCode,
+    required bool interactive,
   }) async {
     // Purchases are tied to a reader account; leave the transaction
     // unfinished until someone is logged in.
@@ -303,21 +324,21 @@ class AppStorePurchaseService implements SubscriptionStore {
       throw const StorePurchaseException(StorePurchaseFailure.failed);
     }
 
-    var planId = _planIdByProduct[p.productID];
-    if (planId == null) {
-      registerPlans(await _api.getPlans(languageCode: languageCode));
-      planId = _planIdByProduct[p.productID];
-    }
-    if (planId == null) {
-      throw const StorePurchaseException(StorePurchaseFailure.productNotFound);
-    }
-
     final sk2 = p is SK2PurchaseDetails ? p.sk2Transaction : null;
-    return _api.purchase(
-      planId: planId,
+    return syncStoreTransaction(
+      _api,
+      isRestore: p.status == PurchaseStatus.restored && !interactive,
+      interactive: interactive,
+      resolvePlanId: () async {
+        if (_planIdByProduct[p.productID] == null) {
+          registerPlans(await _api.getPlans(languageCode: languageCode));
+        }
+        return _planIdByProduct[p.productID];
+      },
       platform: platform,
       languageCode: languageCode,
       productId: p.productID,
+      // StoreKit 2 transaction id — what the backend verifies with Apple.
       providerTransactionId: p.purchaseID,
       originalTransactionId: sk2?.originalId,
       // StoreKit 2: the JWS-signed transaction, verifiable with Apple's

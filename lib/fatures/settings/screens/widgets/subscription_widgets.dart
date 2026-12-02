@@ -12,7 +12,10 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../utils/app_navigator.dart';
 import '../../../../utils/constants.dart';
+import '../../../../utils/helpers.dart';
 import '../../../../widgets/custom_button.dart';
+import '../../data/datasource/app_store_purchase_service.dart'
+    show StorePurchaseException;
 import '../../data/datasource/google_play_purchase_service.dart';
 import '../../data/datasource/subscription_store.dart';
 import '../../data/models/subscription_model.dart';
@@ -283,13 +286,47 @@ class UserSubscriptionCard extends StatelessWidget {
   }
 }
 
+/// True when [sub] is active but was bought through a different store than
+/// this device's (e.g. on an iPhone while this is Android, or on the web).
+///
+/// Buying here would start a second, separately billed subscription — the
+/// other store can't replace it — so upgrades / changes must happen where
+/// it was bought. Access itself works everywhere (it's tied to the account).
+/// A subscription with no `platform` is treated as bought elsewhere.
+bool subscriptionManagedElsewhere(UserSubscriptionModel? sub) {
+  final store = SubscriptionStore.current;
+  if (store == null || sub == null || !sub.isActive) return false;
+  return sub.platform != store.platform;
+}
+
+/// "Your subscription is managed from {store}" for [sub].
+String subscriptionManagedElsewhereMessage(UserSubscriptionModel? sub) {
+  final store = switch (sub?.platform) {
+    'ios' => AppStrings.storeNameAppStore.tr(),
+    'android' => AppStrings.storeNameGooglePlay.tr(),
+    _ => AppStrings.storeNameWeb.tr(),
+  };
+  return AppStrings.subManagedElsewhereDesc.tr(namedArgs: {'store': store});
+}
+
 /// Upgrade Plan sheet: lists the plans from the [SubscriptionsCubit] in
-/// [context], lets the reader pick one and purchases it.
+/// [context], lets the reader pick one and purchases it. When the active
+/// subscription belongs to another store, explains that instead.
 ///
 /// Returns true when a plan was purchased.
-Future<bool?> showUpgradePlanSheet(BuildContext context) {
+Future<bool?> showUpgradePlanSheet(BuildContext context) async {
   final cubit = context.read<SubscriptionsCubit>();
+  if (subscriptionManagedElsewhere(cubit.state.current)) {
+    await showSettingsSheet(
+      context,
+      title: AppStrings.subManagedElsewhereTitle.tr(),
+      message: subscriptionManagedElsewhereMessage(cubit.state.current),
+      primaryText: AppStrings.gotIt.tr(),
+    );
+    return false;
+  }
   if (cubit.state.plans.isEmpty) cubit.loadPlans();
+  if (!context.mounted) return false;
   return showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
@@ -483,6 +520,30 @@ class _UpgradePlanSheetState extends State<_UpgradePlanSheet> {
   }
 }
 
+/// Restore Purchases on the paywall itself (App Review guideline 3.1.1).
+Future<void> _restore(BuildContext context) async {
+  final cubit = context.read<SubscriptionsCubit>();
+  Helpers.showLoadingDialog(context);
+  try {
+    final count = await cubit.restorePurchases().whenComplete(() {
+      if (context.mounted) Helpers.hideLoadingDialog(context);
+    });
+    if (!context.mounted) return;
+    Helpers.showInfo(
+      context,
+      (count > 0
+              ? AppStrings.purchasesRestored
+              : AppStrings.noPurchasesRestored)
+          .tr(),
+    );
+  } on StorePurchaseException catch (e) {
+    final message = storeErrorMessage(e);
+    if (message != null) Helpers.showError(message);
+  } catch (e) {
+    Helpers.showError(e.toString());
+  }
+}
+
 /// Auto-renewal disclosure plus Terms of Use / Privacy Policy links next
 /// to the subscribe button — required by App Review (guideline 3.1.2) and
 /// Google Play's subscriptions policy.
@@ -536,6 +597,10 @@ class _StoreTermsFooter extends StatelessWidget {
               GestureDetector(
                 onTap: () => AppNavigator.push(const PrivacyPolicyScreen()),
                 child: Text(AppStrings.privacyPolicy.tr(), style: linkStyle),
+              ),
+              GestureDetector(
+                onTap: () => _restore(context),
+                child: Text(AppStrings.restorePurchases.tr(), style: linkStyle),
               ),
             ],
           ),

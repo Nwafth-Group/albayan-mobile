@@ -36,16 +36,19 @@ const String appleStandardEulaUrl =
     'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
 /// In-app purchases for cart orders (books, articles, issues, packages) on
-/// the App Store and Google Play. Each order is paid with one consumable
-/// "price tier" product the backend picks for the order total
-/// (`apple_product_id` / `google_product_id`). Every tier's product id, in
-/// both stores, must start with [orderProductPrefix] — that's how order
-/// purchases are told apart from subscription ones.
+/// the App Store and Google Play. Each order is paid with one *consumable*
+/// store product the backend picks for the order (`apple_product_id` /
+/// `google_product_id`): either a per-item product (e.g. a book version's
+/// `iap.apple_product_id`) or a "price tier" for the order total.
+///
+/// Store transactions arrive on one shared stream, so they're routed by
+/// product id: subscription products all start with
+/// [subscriptionProductPrefix]; every other product is an order payment.
 class StoreOrderConfig {
-  static const String orderProductPrefix = 'albayan.order.';
+  static const String subscriptionProductPrefix = 'albayan.magazine.';
 
   static bool isOrderProduct(String productId) =>
-      productId.startsWith(orderProductPrefix);
+      productId.isNotEmpty && !productId.startsWith(subscriptionProductPrefix);
 }
 
 /// Google Play subscriptions. Must match `applicationId` in
@@ -56,12 +59,13 @@ class GooglePlayConfig {
 
 // API Constants
 class ApiConstants {
-  static String get baseUrl => 'https://3.70.168.206.nip.io/api/v1';
+  static String get baseUrl => 'https://staging.albayan.co.uk/api/v1';
   static final navigatorKey = GlobalKey<NavigatorState>();
 
   // Public
   static const String getCountries = '/public/countries';
   static const String getLanguages = '/public/languages';
+  static const String getTranslations = '/public/translations';
 
   // Auth
   static const String login = '/reader/auth/login';
@@ -70,6 +74,7 @@ class ApiConstants {
   static const String resendOtp = '/reader/auth/resend-otp';
   static const String logout = '/reader/auth/logout';
   static const String profile = '/reader/profile';
+  static const String updateProfileLanguage = '/reader/profile/language';
   static const String changePassword = '/reader/profile/change-password';
   static const String verifyProfileEmail = '/reader/profile/verify-email';
   static const String resendProfileEmailOtp =
@@ -161,6 +166,9 @@ class ApiConstants {
   static const String currentSubscription = '/reader/subscriptions/current';
   static const String subscriptionHistory = '/reader/subscriptions/history';
   static const String purchaseSubscription = '/reader/subscriptions/purchase';
+  static const String restoreSubscription = '/reader/subscriptions/restore';
+  static const String cancelSubscriptionAutoRenew =
+      '/reader/subscriptions/cancel-auto-renew';
 
   // App Store payment for a pending `apple_iap` order
   static const String verifyApplePayment = '/reader/payments/apple/verify';
@@ -582,6 +590,7 @@ class AppStrings {
   static const String orderPaymentVerifyingAndroid =
       'order_payment_verifying_android';
   static const String playOrderAlreadyOwned = 'play_order_already_owned';
+  static const String storeSingleItemOnly = 'store_single_item_only';
   static const String cartTypeBook = 'cart_type_book';
   static const String cartTypeArticle = 'cart_type_article';
   static const String cartTypeIssue = 'cart_type_issue';
@@ -745,6 +754,15 @@ class AppStrings {
   static const String purchasesRestored = 'purchases_restored';
   static const String subAutoRenewNotice = 'sub_auto_renew_notice';
   static const String termsOfUse = 'terms_of_use';
+  static const String subManagedElsewhereTitle = 'sub_managed_elsewhere_title';
+  static const String subManagedElsewhereDesc = 'sub_managed_elsewhere_desc';
+  static const String storeNameAppStore = 'store_name_app_store';
+  static const String storeNameGooglePlay = 'store_name_google_play';
+  static const String storeNameWeb = 'store_name_web';
+  static const String gotIt = 'got_it';
+  static const String cancelAutoRenew = 'cancel_auto_renew';
+  static const String cancelAutoRenewConfirm = 'cancel_auto_renew_confirm';
+  static const String autoRenewCancelled = 'auto_renew_cancelled';
   static const String playStoreUnavailable = 'play_store_unavailable';
   static const String playProductNotFound = 'play_product_not_found';
   static const String subAutoRenewNoticeAndroid =
