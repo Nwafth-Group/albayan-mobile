@@ -13,6 +13,7 @@ import '../../../utils/api_client.dart';
 import '../../../utils/constants.dart';
 import '../../../utils/helpers.dart';
 import '../../../widgets/custom_button.dart';
+import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/empty_state_widget.dart';
 import '../../cart/data/models/cart_item_model.dart';
 import '../../cart/utils/add_to_cart_mixin.dart';
@@ -95,12 +96,16 @@ class _BookViewState extends State<_BookView>
       body: BlocBuilder<BookCubit, BookState>(
         builder: (context, state) {
           if (state.status == BookStatus.loading && state.book == null) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
+            return _StatusScaffold(
+              title: AppStrings.bookDetails.tr(),
+              child: const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              ),
             );
           }
           if (state.status == BookStatus.failure && state.book == null) {
-            return SafeArea(
+            return _StatusScaffold(
+              title: AppStrings.bookDetails.tr(),
               child: EmptyStateWidget(
                 icon: Icons.wifi_off_rounded,
                 message: AppStrings.somethingWentWrong.tr(),
@@ -191,7 +196,7 @@ class _BookViewState extends State<_BookView>
       foregroundColor: Colors.white,
       elevation: 0,
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back, color: Colors.white),
+        icon: Icon(Icons.adaptive.arrow_back, color: Colors.white),
         onPressed: () => Navigator.of(context).maybePop(),
       ),
       title: Text(
@@ -476,4 +481,24 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(covariant _TabBarDelegate oldDelegate) =>
       oldDelegate.tabBar != tabBar;
+}
+
+/// Shown while the details are loading or failed to load: the content header
+/// (with its back button) isn't built yet, so give the user a way back.
+class _StatusScaffold extends StatelessWidget {
+  const _StatusScaffold({required this.child, this.title = ''});
+  final Widget child;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.cardColor,
+      appBar: CustomAppBar(
+        title: title,
+        color: AppColors.textPrimary,
+      ),
+      body: SafeArea(top: false, child: child),
+    );
+  }
 }

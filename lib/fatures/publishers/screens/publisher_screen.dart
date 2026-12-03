@@ -13,6 +13,7 @@ import '../../../utils/api_client.dart';
 import '../../../utils/app_navigator.dart';
 import '../../../utils/constants.dart';
 import '../../../utils/share_helper.dart';
+import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/empty_state_widget.dart';
 import '../../cart/data/models/cart_item_model.dart';
 import '../../cart/utils/add_to_cart_mixin.dart';
@@ -99,13 +100,15 @@ class _PublisherViewState extends State<_PublisherView>
         builder: (context, state) {
           if (state.status == PublisherStatus.loading &&
               state.publisher == null) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
+            return const _StatusScaffold(
+              child: Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              ),
             );
           }
           if (state.status == PublisherStatus.failure &&
               state.publisher == null) {
-            return SafeArea(
+            return _StatusScaffold(
               child: EmptyStateWidget(
                 icon: Icons.wifi_off_rounded,
                 message: AppStrings.somethingWentWrong.tr(),
@@ -262,7 +265,7 @@ class _PublisherViewState extends State<_PublisherView>
       foregroundColor: Colors.white,
       elevation: 0,
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back, color: Colors.white),
+        icon: Icon(Icons.adaptive.arrow_back, color: Colors.white),
         onPressed: () => Navigator.of(context).maybePop(),
       ),
       title: Text(
@@ -375,6 +378,22 @@ class _PublisherViewState extends State<_PublisherView>
           child: Icon(icon, size: 18, color: AppColors.primary),
         ),
       ),
+    );
+  }
+}
+
+/// Shown while the details are loading or failed to load: the content header
+/// (with its back button) isn't built yet, so give the user a way back.
+class _StatusScaffold extends StatelessWidget {
+  const _StatusScaffold({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.cardColor,
+      appBar: const CustomAppBar(color: AppColors.textPrimary),
+      body: SafeArea(top: false, child: child),
     );
   }
 }

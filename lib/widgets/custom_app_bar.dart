@@ -27,9 +27,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
         backgroundColor: AppColors.background,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         leading: showBack
             ? IconButton(
-                icon: Icon(Icons.arrow_back, color: color),
+                icon: Icon(Icons.adaptive.arrow_back, color: color),
                 onPressed: () => AppNavigator.pop(),
               )
             : null,
@@ -50,5 +52,5 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   @override
-  Size get preferredSize => const Size.fromHeight(70);
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }

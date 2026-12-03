@@ -44,7 +44,7 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: showBack ? 0 : AppDimensions.paddingMedium,
       leading: showBack
           ? IconButton(
-              icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+              icon: Icon(Icons.adaptive.arrow_back, color: AppColors.textPrimary),
               onPressed: onBack ?? () => AppNavigator.pop(),
             )
           : null,

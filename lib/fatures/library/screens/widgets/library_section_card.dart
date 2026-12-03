@@ -23,6 +23,17 @@ class LibrarySectionCard extends StatelessWidget {
     this.onTap,
   });
 
+  IconData get _icon {
+    switch (section.type) {
+      case LibrarySectionType.books:
+        return Icons.menu_book_rounded;
+      case LibrarySectionType.documents:
+        return Icons.description_outlined;
+      case LibrarySectionType.magazine:
+        return Icons.auto_stories_outlined;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Material(
@@ -32,13 +43,34 @@ class LibrarySectionCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
         child: Padding(
-          padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+          padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.white.withOpacity(0.7),
+                      borderRadius:
+                          BorderRadius.circular(AppDimensions.radiusMedium),
+                    ),
+                    child: Icon(_icon, color: AppColors.primary, size: 22),
+                  ),
+                  const Spacer(),
+                  // Mirrors automatically in RTL (matchTextDirection).
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.textLight,
+                  ),
+                ],
+              ),
+              const Spacer(),
               Text(
                 section.titleKey.tr(),
-                maxLines: 2,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: AppDimensions.fontSizeLarge,
@@ -46,14 +78,14 @@ class LibrarySectionCard extends StatelessWidget {
                   color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: AppDimensions.paddingxSmall),
+              const SizedBox(height: 2),
               Text(
                 section.countKey.tr(namedArgs: {'count': '${section.count}'}),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: AppDimensions.fontSizeMedium,
-                  color: AppColors.textLight,
+                  fontSize: AppDimensions.fontSizeSmall + 1,
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],

@@ -83,10 +83,12 @@ class _LibraryViewState extends State<_LibraryView> {
       body: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: AppDimensions.paddingMedium),
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppDimensions.paddingMedium,
+              padding: const EdgeInsets.fromLTRB(
+                AppDimensions.paddingMedium,
+                AppDimensions.paddingSmall,
+                AppDimensions.paddingMedium,
+                AppDimensions.paddingMedium,
               ),
               child: LibraryTabs(
                 labels: labels,
@@ -94,7 +96,6 @@ class _LibraryViewState extends State<_LibraryView> {
                 onChanged: (i) => setState(() => _tabIndex = i),
               ),
             ),
-            const SizedBox(height: AppDimensions.paddingMedium),
             Expanded(child: _buildTabContent()),
           ],
         ),
@@ -226,11 +227,13 @@ class _SectionsGrid extends StatelessWidget {
         AppDimensions.paddingMedium,
         AppDimensions.paddingLarge,
       ),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: AppDimensions.paddingMedium,
-        mainAxisSpacing: AppDimensions.paddingMedium,
-        childAspectRatio: 1.3,
+      // 2 columns on phones, more on tablets / desktop; cards keep a fixed
+      // height instead of stretching with the width.
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 260,
+        mainAxisExtent: 136,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
       ),
       itemCount: sections.length,
       itemBuilder: (context, index) {

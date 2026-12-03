@@ -66,30 +66,39 @@ class MainBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.only(bottom: 8),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.cardColor,
-            borderRadius: BorderRadius.circular(32),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: List.generate(_navItems.length, (i) {
-              final isSelected = i == selectedIndex;
-              final chip = _NavChip(
-                item: _navItems[i],
-                isSelected: isSelected,
-                onTap: () => onTap(i),
-                badgeCount: i == cartTabIndex ? cartBadgeCount : 0,
-              );
-              return isSelected ? Expanded(child: chip) : chip;
-            }),
-          ),
+    // On devices with a home indicator (iPhone X+, gesture-nav Android) the
+    // pill tucks into the top of that inset, just clearing the indicator,
+    // instead of stacking SafeArea + extra margins below it.
+    final inset = MediaQuery.viewPaddingOf(context).bottom;
+    final bottom = inset > 20 ? inset - 12 : 12.0;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, bottom),
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: AppColors.cardColor,
+          borderRadius: BorderRadius.circular(32),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: List.generate(_navItems.length, (i) {
+            final isSelected = i == selectedIndex;
+            final chip = _NavChip(
+              item: _navItems[i],
+              isSelected: isSelected,
+              onTap: () => onTap(i),
+              badgeCount: i == cartTabIndex ? cartBadgeCount : 0,
+            );
+            return isSelected ? Expanded(child: chip) : chip;
+          }),
         ),
       ),
     );

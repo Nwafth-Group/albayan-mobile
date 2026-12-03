@@ -12,6 +12,7 @@ import 'package:albayan/fatures/books/screens/book_screen.dart';
 import '../../../utils/api_client.dart';
 import '../../../utils/constants.dart';
 import '../../../utils/share_helper.dart';
+import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/empty_state_widget.dart';
 import '../../cart/data/models/cart_item_model.dart';
 import '../../cart/utils/add_to_cart_mixin.dart';
@@ -71,12 +72,14 @@ class _AuthorViewState extends State<_AuthorView>
       body: BlocBuilder<AuthorCubit, AuthorState>(
         builder: (context, state) {
           if (state.status == AuthorStatus.loading && state.author == null) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
+            return const _StatusScaffold(
+              child: Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              ),
             );
           }
           if (state.status == AuthorStatus.failure && state.author == null) {
-            return SafeArea(
+            return _StatusScaffold(
               child: EmptyStateWidget(
                 icon: Icons.wifi_off_rounded,
                 message: AppStrings.somethingWentWrong.tr(),
@@ -191,7 +194,7 @@ class _AuthorViewState extends State<_AuthorView>
       foregroundColor: Colors.white,
       elevation: 0,
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back, color: Colors.white),
+        icon: Icon(Icons.adaptive.arrow_back, color: Colors.white),
         onPressed: () => Navigator.of(context).maybePop(),
       ),
       title: Text(
@@ -315,4 +318,20 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(covariant _TabBarDelegate oldDelegate) =>
       oldDelegate.tabBar != tabBar;
+}
+
+/// Shown while the details are loading or failed to load: the content header
+/// (with its back button) isn't built yet, so give the user a way back.
+class _StatusScaffold extends StatelessWidget {
+  const _StatusScaffold({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.cardColor,
+      appBar: const CustomAppBar(color: AppColors.textPrimary),
+      body: SafeArea(top: false, child: child),
+    );
+  }
 }

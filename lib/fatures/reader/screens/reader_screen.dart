@@ -479,7 +479,7 @@ class _ReaderViewState extends State<_ReaderView> {
               children: [
                 const SizedBox(width: 4),
                 IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  icon: Icon(Icons.adaptive.arrow_back, color: Colors.white),
                   onPressed: () => AppNavigator.pop(),
                 ),
                 Flexible(

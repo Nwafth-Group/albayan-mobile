@@ -205,6 +205,10 @@ class _HomeScreenState extends State<HomeScreen> with AddToCartStateMixin {
   HomeState _homeState = const HomeState();
   StreamSubscription<HomeState>? _homeSub;
 
+  // ── Banner carousel ────────────────────────────────────────────
+  final PageController _bannerController = PageController();
+  int _bannerPage = 0;
+
   @override
   void initState() {
     super.initState();
@@ -266,6 +270,7 @@ class _HomeScreenState extends State<HomeScreen> with AddToCartStateMixin {
     _authCubit.close();
     _homeSub?.cancel();
     _homeCubit.close();
+    _bannerController.dispose();
     super.dispose();
   }
 
@@ -366,6 +371,10 @@ class _HomeScreenState extends State<HomeScreen> with AddToCartStateMixin {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
+        // The floating bottom nav overlays the content (MainScreen uses
+        // `extendBody`), so the bottom inset is added as scroll padding below
+        // instead — content scrolls behind the bar rather than stopping above it.
+        bottom: false,
         child: RefreshIndicator(
           color: AppColors.primary,
           onRefresh: _onRefresh,
@@ -504,7 +513,11 @@ class _HomeScreenState extends State<HomeScreen> with AddToCartStateMixin {
                   ),
                 ),
 
-              const SliverToBoxAdapter(child: SizedBox(height: 32)),
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 24 + MediaQuery.paddingOf(context).bottom,
+                ),
+              ),
             ],
           ),
         ),
@@ -632,6 +645,8 @@ class _HomeScreenState extends State<HomeScreen> with AddToCartStateMixin {
   }
 
   // ── Featured Banner(s) — real `ad_banner` section items ─────────
+  // Full-width (16px side margins, aligned with the other sections), one
+  // banner per page, with page dots when there is more than one.
   Widget _buildFeaturedBanner() {
     final section = _homeState.bannerSection;
     final banners = section?.banners ?? const <HomeBannerItem>[];
@@ -639,35 +654,66 @@ class _HomeScreenState extends State<HomeScreen> with AddToCartStateMixin {
     if (banners.isEmpty) {
       if (_homeState.status == HomeStatus.loading) {
         return Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          margin: const EdgeInsets.symmetric(horizontal: 16),
           height: PromoBanner.height,
           decoration: BoxDecoration(
             color: AppColors.cardColor,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
           ),
         );
       }
       return const SizedBox.shrink();
     }
 
-    return SizedBox(
-      height: PromoBanner.height,
-      child: PageView.builder(
-        controller: PageController(viewportFraction: 0.92),
-        itemCount: banners.length,
-        itemBuilder: (context, i) {
-          return Padding(
-            padding: EdgeInsets.only(
-              left: 16,
-              right: i == banners.length - 1 ? 16 : 8,
+    if (banners.length == 1) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: PromoBanner(
+          imageUrl: banners.first.image,
+          onTap: () => openHomeBannerItem(banners.first),
+        ),
+      );
+    }
+
+    final current = _bannerPage.clamp(0, banners.length - 1);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          height: PromoBanner.height,
+          child: PageView.builder(
+            controller: _bannerController,
+            itemCount: banners.length,
+            onPageChanged: (i) => setState(() => _bannerPage = i),
+            itemBuilder: (context, i) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: PromoBanner(
+                imageUrl: banners[i].image,
+                onTap: () => openHomeBannerItem(banners[i]),
+              ),
             ),
-            child: PromoBanner(
-              imageUrl: banners[i].image,
-              onTap: () => openHomeBannerItem(banners[i]),
-            ),
-          );
-        },
-      ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(banners.length, (i) {
+            final active = i == current;
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              width: active ? 18 : 6,
+              height: 6,
+              decoration: BoxDecoration(
+                color: active
+                    ? AppColors.primary
+                    : AppColors.primary.withOpacity(0.25),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            );
+          }),
+        ),
+      ],
     );
   }
 

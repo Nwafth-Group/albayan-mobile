@@ -65,6 +65,9 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      // The nav bar floats over the tab content instead of reserving an
+      // opaque strip; tabs get its height as bottom MediaQuery padding.
+      extendBody: true,
       body: IndexedStack(index: _selectedIndex, children: _screens),
       bottomNavigationBar: MainBottomNavBar(
         selectedIndex: _selectedIndex,

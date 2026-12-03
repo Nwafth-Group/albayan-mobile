@@ -119,7 +119,12 @@ class MyApp extends StatelessWidget {
         theme: ThemeData(
           fontFamily: 'Rubik',
           scaffoldBackgroundColor: AppColors.background,
-          appBarTheme: const AppBarTheme(backgroundColor: AppColors.background),
+          appBarTheme: const AppBarTheme(
+            backgroundColor: AppColors.background,
+            // Material 3 tints the bar grey once content scrolls under it.
+            scrolledUnderElevation: 0,
+            surfaceTintColor: Colors.transparent,
+          ),
         ),
 
         home: const SplashScreen(),
