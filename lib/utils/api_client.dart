@@ -17,25 +17,57 @@ class ApiService {
   late final Dio _dio;
   Dio get dio => _dio;
 
-  /// Guards against every in-flight request's 401 triggering its own
-  /// logout — several can fail at once, but only the first should act.
-  static bool _loggingOut = false;
+  /// Guards against simultaneous unauthenticated responses triggering
+  /// repeated logout and navigation.
+  static bool _handlingUnauthenticated = false;
 
-  /// The token is stale/invalid: clear the session fully (local storage +
-  /// Google sign-in) and send the user back to the login screen, the same
-  /// way a manual "Logout" from Settings does.
-  static Future<void> _forceLogout() async {
-    if (_loggingOut || !SharedPrefHelper.isLoggedIn()) return;
-    _loggingOut = true;
-    developer.log('🚪 session expired — logging out', name: 'API');
+  /// Clear the session and return to login when any API reports an
+  /// unauthenticated request, including when the user is in guest mode.
+  static Future<void> _handleUnauthenticated() async {
+    if (_handlingUnauthenticated) return;
+    _handlingUnauthenticated = true;
+    developer.log(
+      '🚪 unauthenticated API response — returning to login',
+      name: 'API',
+    );
     try {
-      await SharedPrefHelper.logout();
-      await GoogleAuthHelper.signOut();
-      Helpers.showError(AppStrings.sessionExpired.tr());
-      AppNavigator.pushAndRemoveUntil(const LoginScreen());
+      try {
+        await SharedPrefHelper.logout();
+      } catch (error, stackTrace) {
+        developer.log(
+          'Failed to clear the local session after an unauthenticated response',
+          name: 'API',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
+      try {
+        await GoogleAuthHelper.signOut();
+      } catch (error, stackTrace) {
+        developer.log(
+          'Failed to sign out of Google after an unauthenticated response',
+          name: 'API',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
     } finally {
-      _loggingOut = false;
+      try {
+        AppNavigator.showErrorSnackBar(AppStrings.sessionExpired.tr());
+        AppNavigator.pushAndRemoveUntil(const LoginScreen());
+      } finally {
+        _handlingUnauthenticated = false;
+      }
     }
+  }
+
+  static bool _isUnauthenticatedError(DioException error) {
+    if (error.response?.statusCode == 401) return true;
+    final data = error.response?.data;
+    final message = data is Map
+        ? data['message']?.toString()
+        : data?.toString();
+    return message?.toLowerCase().contains('unauthenticated') ?? false;
   }
 
   ApiService() {
@@ -91,7 +123,7 @@ class ApiService {
           developer.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
           return handler.next(response);
         },
-        onError: (error, handler) {
+        onError: (error, handler) async {
           developer.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
           developer.log('❌ ERROR', name: 'API');
           developer.log(
@@ -105,9 +137,13 @@ class ApiService {
           }
           developer.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
 
-          if (error.response?.statusCode == 401) {
-            developer.log('🚪 401 Unauthorized — forcing logout', name: 'API');
-            _forceLogout();
+          if (_isUnauthenticatedError(error)) {
+            try {
+              await _handleUnauthenticated();
+            } finally {
+              handler.next(error);
+            }
+            return;
           }
           return handler.next(error);
         },
@@ -139,8 +175,9 @@ class ApiService {
       final response = await _dio.post(endpoint, data: data);
       return response.data as Map<String, dynamic>;
     } on DioException catch (e) {
+      final isUnauthenticated = _isUnauthenticatedError(e);
       final message = _handleError(e);
-      Helpers.showError(message);
+      if (!isUnauthenticated) Helpers.showError(message);
       throw message;
     }
   }
@@ -151,8 +188,9 @@ class ApiService {
       final response = await _dio.put(endpoint, data: data);
       return response.data as Map<String, dynamic>;
     } on DioException catch (e) {
+      final isUnauthenticated = _isUnauthenticatedError(e);
       final message = _handleError(e);
-      Helpers.showError(message);
+      if (!isUnauthenticated) Helpers.showError(message);
       throw message;
     }
   }
@@ -197,6 +235,10 @@ class ApiService {
 
   // ── Error handler ─────────────────────────────────────────────
   String _handleError(DioException error) {
+    if (_isUnauthenticatedError(error)) {
+      return AppStrings.sessionExpired.tr();
+    }
+
     if (error.response != null) {
       final data = error.response?.data;
 

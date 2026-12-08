@@ -257,16 +257,7 @@ class _ArticleViewState extends State<_ArticleView>
               if (!added || !context.mounted) return;
               context.read<ArticleCubit>().markInLibrary();
             }
-            final url = article.url;
-            if (url == null || url.isEmpty) {
-              Helpers.showError(AppStrings.somethingWentWrong.tr());
-              return;
-            }
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => WebViewScreen(url: url, title: article.title),
-              ),
-            );
+            _openArticle(article);
           },
         ),
         const SizedBox(width: AppDimensions.paddingSmall),
@@ -313,7 +304,7 @@ class _ArticleViewState extends State<_ArticleView>
 
   // ---- Bottom bar (switches by tab) ----
   /// Free article → "Read Now": add it to My Library (no checkout), then
-  /// show its content (the first tab).
+  /// open the article in the in-app WebView.
   Future<void> _readFree(ArticleModel article) async {
     final added = await addFreeToLibrary(
       type: LibraryItemType.article,
@@ -322,13 +313,12 @@ class _ArticleViewState extends State<_ArticleView>
     );
     if (!mounted) return;
     if (added) context.read<ArticleCubit>().markInLibrary();
-    _tabController.animateTo(0);
+    _openArticle(article);
   }
 
-  /// Owned paid article → open its page in a WebView (articles are web
-  /// content, not a PDF read through the reader service).
-  void _openOwnedArticle(BuildContext context, ArticleModel article) {
-    final url = article.url;
+  /// Articles are web content, so read them in the in-app WebView.
+  void _openArticle(ArticleModel article) {
+    final url = article.url?.trim();
     if (url == null || url.isEmpty) {
       Helpers.showError(AppStrings.somethingWentWrong.tr());
       return;
@@ -373,7 +363,7 @@ class _ArticleViewState extends State<_ArticleView>
                 width: double.infinity,
                 child: CustomButton(
                   text: AppStrings.readNow.tr(),
-                  onPressed: () => _openOwnedArticle(context, article),
+                  onPressed: () => _openArticle(article),
                 ),
               )
             : Row(

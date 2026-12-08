@@ -107,7 +107,7 @@ class ArticleModel {
       title: json['title']?.toString() ?? '',
       subtitle: json['subtitle']?.toString(),
       summary: json['summary']?.toString(),
-      url: json['url']?.toString(),
+      url: json['url']?.toString().trim(),
       image: json['image']?.toString(),
       author: json['author'] is Map<String, dynamic>
           ? AuthorModel.fromJson(json['author'])
