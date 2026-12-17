@@ -11,10 +11,12 @@ import '../../../issues/data/models/pagination_meta.dart';
 import '../../data/datasource/library_remote_data_source.dart';
 import '../../utils/library_events.dart';
 import '../../data/models/library_issue_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'library_issues_state.dart';
 
-class LibraryIssuesCubit extends Cubit<LibraryIssuesState> {
+class LibraryIssuesCubit extends Cubit<LibraryIssuesState>
+    with SafeEmitMixin<LibraryIssuesState> {
   StreamSubscription<void>? _libraryChangesSub;
 
   @override

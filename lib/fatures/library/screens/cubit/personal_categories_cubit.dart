@@ -10,10 +10,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/datasource/library_remote_data_source.dart';
 import '../../utils/library_events.dart';
 import '../../data/models/personal_category_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'personal_categories_state.dart';
 
-class PersonalCategoriesCubit extends Cubit<PersonalCategoriesState> {
+class PersonalCategoriesCubit extends Cubit<PersonalCategoriesState>
+    with SafeEmitMixin<PersonalCategoriesState> {
   StreamSubscription<void>? _libraryChangesSub;
 
   @override

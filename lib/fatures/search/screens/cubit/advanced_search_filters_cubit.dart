@@ -24,10 +24,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../issues/data/models/pagination_meta.dart';
 import '../../data/datasource/search_filters_remote_data_source.dart';
 import '../../data/models/category_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'advanced_search_filters_state.dart';
 
-class AdvancedSearchFiltersCubit extends Cubit<AdvancedSearchFiltersState> {
+class AdvancedSearchFiltersCubit extends Cubit<AdvancedSearchFiltersState>
+    with SafeEmitMixin<AdvancedSearchFiltersState> {
   final AuthorsRemoteDataSource authorsDataSource;
   final CornersRemoteDataSource cornersDataSource;
   final SearchFiltersRemoteDataSource filtersDataSource;
@@ -69,7 +71,7 @@ class AdvancedSearchFiltersCubit extends Cubit<AdvancedSearchFiltersState> {
         authors: results[0] as List<AuthorListModel>,
         categories: results[1] as List<CategoryModel>,
         corners: results[2] as List<CornerModel>,
-        keywords: results[3] as List<KeywordModel>,
+        keywords: _uniqueById(results[3] as List<KeywordModel>),
         languages: languages,
       ));
     } catch (e) {
@@ -78,6 +80,11 @@ class AdvancedSearchFiltersCubit extends Cubit<AdvancedSearchFiltersState> {
         error: e.toString(),
       ));
     }
+  }
+
+  static List<KeywordModel> _uniqueById(List<KeywordModel> items) {
+    final seen = <String>{};
+    return [for (final k in items) if (seen.add(k.id)) k];
   }
 
   /// Walks every page of a paginated list endpoint and flattens the items.

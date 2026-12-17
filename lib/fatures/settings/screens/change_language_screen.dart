@@ -12,6 +12,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../../utils/api_client.dart';
+import '../../../utils/app_navigator.dart';
 import '../../../utils/constants.dart';
 import '../../../utils/helpers.dart';
 import '../../../utils/localization/app_languages.dart';
@@ -19,6 +20,7 @@ import '../../../utils/shared_pref_helper.dart';
 import '../../../widgets/custom_button.dart';
 import '../../../widgets/empty_state.dart';
 import '../../../widgets/loading_widget.dart';
+import '../../main/screens/main_screen.dart';
 import 'widgets/settings_widgets.dart';
 
 class ChangeLanguageScreen extends StatelessWidget {
@@ -64,7 +66,6 @@ class _ChangeLanguageBodyState extends State<_ChangeLanguageBody> {
     await SharedPrefHelper.saveLng(language.code);
     if (!mounted) return;
     await context.setLocale(Locale(language.code));
-    if (mounted) setState(() {});
 
     // Sync the preference to the user's profile (emails, notifications).
     if (SharedPrefHelper.isLoggedIn()) {
@@ -72,6 +73,11 @@ class _ChangeLanguageBodyState extends State<_ChangeLanguageBody> {
         ApiService(),
       ).updateProfileLanguage(language.code).catchError((_) {});
     }
+
+    // Restart the app on Home: every screen and cubit is rebuilt, so all
+    // content (home sections, lists, details) is fetched again in the new
+    // language instead of keeping what was loaded in the old one.
+    AppNavigator.pushAndRemoveUntil(const MainScreen());
   }
 
   @override
@@ -121,6 +127,9 @@ class _ChangeLanguageBodyState extends State<_ChangeLanguageBody> {
                   builder: (context, value, _) {
                     final query = value.text.trim().toLowerCase();
                     final languages = state.languages.where((l) {
+                      // Hide entries the app can't switch to (e.g. invalid
+                      // codes entered in the Admin Panel).
+                      if (!AppLanguages.isSupported(l.code)) return false;
                       if (query.isEmpty) return true;
                       return l.nameEn.toLowerCase().contains(query) ||
                           l.nameAr.contains(query) ||

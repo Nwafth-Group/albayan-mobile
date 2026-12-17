@@ -14,8 +14,10 @@ import 'package:albayan/utils/google_auth_helper.dart';
 import 'package:albayan/utils/shared_pref_helper.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'auth_state.dart';
+import '../../../../utils/safe_emit.dart';
 
-class AuthCubit extends Cubit<AuthState> {
+class AuthCubit extends Cubit<AuthState>
+    with SafeEmitMixin<AuthState> {
   final AuthRemoteDataSource _dataSource;
 
   AuthCubit(this._dataSource) : super(const AuthInitial());

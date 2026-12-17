@@ -11,10 +11,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../issues/data/models/pagination_meta.dart';
 import '../../data/datasource/authors_remote_data_source.dart';
 import '../../data/models/author_list_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'authors_list_state.dart';
 
-class AuthorsListCubit extends Cubit<AuthorsListState> {
+class AuthorsListCubit extends Cubit<AuthorsListState>
+    with SafeEmitMixin<AuthorsListState> {
   final AuthorsRemoteDataSource dataSource;
 
   AuthorsListCubit(this.dataSource) : super(const AuthorsListState());

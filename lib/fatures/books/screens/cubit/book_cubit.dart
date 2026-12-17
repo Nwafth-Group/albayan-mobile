@@ -15,10 +15,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/datasource/books_remote_data_source.dart';
 import '../../data/models/book_detail_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'book_state.dart';
 
-class BookCubit extends Cubit<BookState> {
+class BookCubit extends Cubit<BookState>
+    with SafeEmitMixin<BookState> {
   final BooksRemoteDataSource dataSource;
   final String bookId;
 

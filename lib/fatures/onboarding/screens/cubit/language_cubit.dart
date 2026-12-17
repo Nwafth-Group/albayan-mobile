@@ -9,8 +9,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../utils/localization/app_languages.dart';
 import 'language_state.dart';
+import '../../../../utils/safe_emit.dart';
 
-class LanguageCubit extends Cubit<LanguageState> {
+class LanguageCubit extends Cubit<LanguageState>
+    with SafeEmitMixin<LanguageState> {
   final LanguageRemoteDataSource _dataSource;
 
   LanguageCubit(this._dataSource) : super(const LanguageInitial());
@@ -23,10 +25,11 @@ class LanguageCubit extends Cubit<LanguageState> {
       if (search.isEmpty) AppLanguages.register(languages);
 
       // Pre-select English by default
-      final defaultLang = languages.firstWhere(
-            (l) => l.code == 'en',
-        orElse: () => languages.isNotEmpty ? languages.first : languages.first,
-      );
+      LanguageModel? defaultLang;
+      for (final l in languages) {
+        if (l.code == 'en') defaultLang = l;
+      }
+      defaultLang ??= languages.isNotEmpty ? languages.first : null;
 
       emit(LanguageLoaded(languages: languages, selected: defaultLang));
     } catch (e) {

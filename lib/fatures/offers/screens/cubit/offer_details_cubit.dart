@@ -21,10 +21,12 @@ import '../../../books/data/datasource/books_remote_data_source.dart';
 import '../../../issues/data/datasource/issues_remote_data_source.dart';
 import '../../data/datasource/offers_remote_data_source.dart';
 import '../../data/models/offer_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'offer_details_state.dart';
 
-class OfferDetailsCubit extends Cubit<OfferDetailsState> {
+class OfferDetailsCubit extends Cubit<OfferDetailsState>
+    with SafeEmitMixin<OfferDetailsState> {
   final OfferModel offer;
   final OffersRemoteDataSource offersDataSource;
   final IssuesRemoteDataSource issuesDataSource;

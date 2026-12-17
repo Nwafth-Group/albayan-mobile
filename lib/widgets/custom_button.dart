@@ -45,9 +45,12 @@ class CustomButton extends StatelessWidget {
           child: CircularProgressIndicator(strokeWidth: 2),
         )
             : null,
-        label: Text(
-          text,
-          style: TextStyle(color: textColor),
+        label: _fit(
+          Text(
+            text,
+            maxLines: 1,
+            style: TextStyle(color: textColor),
+          ),
         ),
       );
     }
@@ -70,14 +73,22 @@ class CustomButton extends StatelessWidget {
           color: Colors.white,
           strokeWidth: 2,
         ),
-      ):Text(
-        text,
-        style: TextStyle(
-          fontSize: fontSize,
-          fontWeight: FontWeight.w600,
-          color: textColor,
+      ) : _fit(
+        Text(
+          text,
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: fontSize,
+            fontWeight: FontWeight.w600,
+            color: textColor,
+          ),
         ),
       ),
     );
   }
+
+  /// Keeps the label on one line inside the button, shrinking it only when
+  /// it doesn't fit (e.g. "Add to Cart 5020.00 SAR" in a narrow button).
+  static Widget _fit(Widget child) =>
+      FittedBox(fit: BoxFit.scaleDown, child: child);
 }

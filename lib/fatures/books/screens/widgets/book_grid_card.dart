@@ -116,7 +116,7 @@ class _PriceRow extends StatelessWidget {
       children: [
         if (book.hasDiscount) ...[
           Text(
-            book.price.toStringAsFixed(0),
+            book.price.toStringAsFixed(2),
             style: const TextStyle(
               fontSize: AppDimensions.fontSizeSmall,
               color: AppColors.textLight,

@@ -70,10 +70,17 @@ class _ArchiveYearsViewState extends State<_ArchiveYearsView> {
   }
 
   void _openYear(ArchiveYearModel year) {
-    // `year` is sent as the Gregorian year, matching the issues list's
-    // default (current Gregorian year) and its "Issues , {year}" title.
+    // A row is a (Hijri, Gregorian) pair, e.g. 1447 / 2026: filter by both
+    // so rows sharing a Gregorian year don't all open the same list. A Hijri
+    // year has at most 12 issues, so one page holds them all.
     AppNavigator.push(
-      IssuesScreen(initialFilter: IssuesFilter(year: year.gYear)),
+      IssuesScreen(
+        initialFilter: IssuesFilter(
+          year: year.gYear,
+          hYear: year.hYear,
+          perPage: 50,
+        ),
+      ),
     );
   }
 

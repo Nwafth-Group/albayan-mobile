@@ -2,15 +2,16 @@
 // FILE: lib/fatures/settings/screens/settings_screen.dart
 // ============================================
 
-import 'package:albayan/fatures/articles/screens/widgets/rate_experience_sheet.dart';
 import 'package:albayan/fatures/auth/data/datasource/auth_remote_datasource.dart';
 import 'package:albayan/fatures/auth/screens/cubit/auth_cubit.dart';
 import 'package:albayan/fatures/auth/screens/cubit/auth_state.dart';
 import 'package:albayan/fatures/auth/screens/login_screen.dart';
 import 'package:albayan/fatures/issues/screens/archive_years_screen.dart';
+import 'dart:io' show Platform;
 import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/hugeicons.dart';
@@ -19,6 +20,7 @@ import '../../../utils/api_client.dart';
 import '../../../utils/app_navigator.dart';
 import '../../../utils/constants.dart';
 import '../../../utils/helpers.dart';
+import '../../../utils/link_launcher.dart';
 import '../../../utils/shared_pref_helper.dart';
 import '../../cart/data/datasource/app_store_order_payment_service.dart';
 import '../../cart/data/datasource/google_play_order_payment_service.dart';
@@ -127,18 +129,20 @@ class _SettingsBody extends StatelessWidget {
     if (backHome == true) onBack?.call();
   }
 
-  Future<void> _rateApplication(BuildContext context) async {
-    final result = await showRateExperienceSheet(context);
-    if (result == null || !context.mounted) return;
-    // TODO(api): submit `result.rating` / `result.comment` to the app
-    // review endpoint once it exists.
-    final backHome = await showSettingsSheet(
-      context,
-      title: AppStrings.thanksFeedback.tr(),
-      message: AppStrings.thanksFeedbackDesc.tr(),
-      primaryText: AppStrings.backToHome.tr(),
-    );
-    if (backHome == true) onBack?.call();
+  /// The store page where the app is rated — the review lives in the store,
+  /// so nothing is collected (and thrown away) in the app. Null where there's
+  /// no store page to open (iOS without [FeatureFlags.appStoreId], desktop).
+  static String? get _rateUrl {
+    if (kIsWeb || !FeatureFlags.rateAppEnabled) return null;
+    if (Platform.isAndroid) {
+      return 'https://play.google.com/store/apps/details?id='
+          '${GooglePlayConfig.packageName}';
+    }
+    final appStoreId = FeatureFlags.appStoreId;
+    if (Platform.isIOS && appStoreId != null) {
+      return 'https://apps.apple.com/app/id$appStoreId?action=write-review';
+    }
+    return null;
   }
 
   @override
@@ -196,11 +200,12 @@ class _SettingsBody extends StatelessWidget {
                 title: AppStrings.restorePurchases.tr(),
                 onTap: () => _restorePurchases(context),
               ),
-              _SettingsTile(
-                icon: HugeIcons.strokeRoundedGift,
-                title: AppStrings.redeemGift.tr(),
-                onTap: () => AppNavigator.push(const RedeemGiftScreen()),
-              ),
+              if (FeatureFlags.redeemGiftEnabled)
+                _SettingsTile(
+                  icon: HugeIcons.strokeRoundedGift,
+                  title: AppStrings.redeemGift.tr(),
+                  onTap: () => AppNavigator.push(const RedeemGiftScreen()),
+                ),
               _SettingsTile(
                 icon: HugeIcons.strokeRoundedKey01,
                 title: AppStrings.changePassword.tr(),
@@ -224,11 +229,12 @@ class _SettingsBody extends StatelessWidget {
               title: AppStrings.aboutUs.tr(),
               onTap: () => AppNavigator.push(const AboutUsScreen()),
             ),
-            _SettingsTile(
-              icon: HugeIcons.strokeRoundedStar,
-              title: AppStrings.rateApplication.tr(),
-              onTap: () => _rateApplication(context),
-            ),
+            if (_rateUrl != null)
+              _SettingsTile(
+                icon: HugeIcons.strokeRoundedStar,
+                title: AppStrings.rateApplication.tr(),
+                onTap: () => LinkLauncher.openUrl(_rateUrl),
+              ),
             _SettingsTile(
               icon: HugeIcons.strokeRoundedSecurityCheck,
               title: AppStrings.privacyPolicy.tr(),

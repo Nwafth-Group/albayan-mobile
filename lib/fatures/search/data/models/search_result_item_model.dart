@@ -75,7 +75,7 @@ class SearchResultItemModel {
     return SearchResultItemModel(
       id: json['id']?.toString() ?? '',
       versionId: json['version_id']?.toString(),
-      title: json['title']?.toString() ?? '',
+      title: (json['title'] ?? json['name'])?.toString() ?? '', // books send `name`
       summary: json['summary']?.toString(),
       authorName: author is Map<String, dynamic>
           ? author['name']?.toString()

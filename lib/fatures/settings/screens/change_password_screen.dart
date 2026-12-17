@@ -113,7 +113,7 @@ class _ChangePasswordScreenState extends State<_ChangePasswordBody> {
             children: [
               _PasswordField(
                 label: AppStrings.currentPassword.tr(),
-                hint: AppStrings.retypePasswordHint.tr(),
+                hint: AppStrings.hintPassword.tr(),
                 controller: _current,
                 validator: _required,
               ),

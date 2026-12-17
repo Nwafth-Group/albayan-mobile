@@ -213,8 +213,12 @@ class _RegisterBodyState extends State<_RegisterBody>
                     ),
                   ),
                   const SizedBox(height: 24),
-                  _TabSwitcher(selected: _selectedTab, onTap: _switchTab),
-                  const SizedBox(height: 24),
+                  // Email / Mobile tabs — hidden while mobile sign-up is
+                  // disabled, leaving the email form only.
+                  if (FeatureFlags.mobileLoginEnabled) ...[
+                    _TabSwitcher(selected: _selectedTab, onTap: _switchTab),
+                    const SizedBox(height: 24),
+                  ],
                   Text(AppStrings.registerTitle.tr(),
                       style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                   const SizedBox(height: 4),

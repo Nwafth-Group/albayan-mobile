@@ -263,12 +263,12 @@ class GooglePlayOrderPaymentService implements OrderPaymentStore {
         fail(
           p.status == PurchaseStatus.canceled
               ? const StorePurchaseException(StorePurchaseFailure.cancelled)
-              : StorePurchaseException(
+              : alreadyOwned
+              ? StorePurchaseException(
                   StorePurchaseFailure.failed,
-                  alreadyOwned
-                      ? AppStrings.playOrderAlreadyOwned.tr()
-                      : p.error?.details?.toString() ?? p.error?.message,
-                ),
+                  AppStrings.playOrderAlreadyOwned.tr(),
+                )
+              : GooglePlayPurchaseService.failureFromBillingError(p.error),
         );
         return;
 

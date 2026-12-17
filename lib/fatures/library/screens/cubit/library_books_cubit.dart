@@ -13,10 +13,12 @@ import '../../utils/library_events.dart';
 import '../../../reader/data/models/reader_models.dart';
 import '../../../reader/data/reader_local_storage.dart';
 import '../../data/models/library_book_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'library_books_state.dart';
 
-class LibraryBooksCubit extends Cubit<LibraryBooksState> {
+class LibraryBooksCubit extends Cubit<LibraryBooksState>
+    with SafeEmitMixin<LibraryBooksState> {
   StreamSubscription<void>? _libraryChangesSub;
 
   @override

@@ -138,6 +138,7 @@ class _AboutUsView extends StatelessWidget {
           const SizedBox(height: 14),
 
           // ── Story video ──
+          if (FeatureFlags.storyVideoEnabled) ...[
           Text(
             AppStrings.watchOurStory.tr(),
             style: const TextStyle(
@@ -178,6 +179,7 @@ class _AboutUsView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 22),
+          ],
 
           // ── Social ── (only the networks the company has a link for)
           if (info != null) _SocialRow(info: info),

@@ -183,8 +183,10 @@ class _CornerViewState extends State<_CornerView> {
 
                 // Empty state
                 if (state.status == CornerStatus.empty)
+                  // EmptyStateWidget scrolls itself (LayoutBuilder), and
+                  // hasScrollBody: false would ask it for an intrinsic
+                  // height, which throws and leaves the page blank.
                   SliverFillRemaining(
-                    hasScrollBody: false,
                     child: EmptyStateWidget(
                       image: AppImages.noData,
                       message: AppStrings.noArticles.tr(),

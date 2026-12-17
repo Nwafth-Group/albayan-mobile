@@ -94,9 +94,8 @@ class _IssuesViewState extends State<_IssuesView> with AddToCartStateMixin {
   }
 
   String get _titleYear {
-    final year =
-        context.read<IssuesCubit>().state.filter.year ?? DateTime.now().year;
-    return AppStrings.issuesTitle.tr(namedArgs: {'year': '$year'});
+    final year = context.read<IssuesCubit>().state.filter.yearLabel;
+    return AppStrings.issuesTitle.tr(namedArgs: {'year': year});
   }
 
   @override
@@ -156,11 +155,11 @@ class _IssuesViewState extends State<_IssuesView> with AddToCartStateMixin {
             );
 
           case IssuesStatus.empty:
-            final year = state.filter.year ?? DateTime.now().year;
+            final year = state.filter.yearLabel;
             return EmptyStateWidget(
               image: AppImages.noData,
               message: AppStrings.noIssuesAvailable.tr(
-                namedArgs: {'year': '$year'},
+                namedArgs: {'year': year},
               ),
               message2: AppStrings.checkBackLater.tr(),
             );

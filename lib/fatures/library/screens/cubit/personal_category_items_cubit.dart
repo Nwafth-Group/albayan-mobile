@@ -11,11 +11,13 @@ import '../../../issues/data/models/pagination_meta.dart';
 import '../../data/datasource/library_remote_data_source.dart';
 import '../../data/models/personal_category_model.dart';
 import '../../utils/library_events.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'personal_category_items_state.dart';
 
 /// Items of one [type] (book / issue / article) inside a personal category.
-class PersonalCategoryItemsCubit extends Cubit<PersonalCategoryItemsState> {
+class PersonalCategoryItemsCubit extends Cubit<PersonalCategoryItemsState>
+    with SafeEmitMixin<PersonalCategoryItemsState> {
   StreamSubscription<void>? _libraryChangesSub;
 
   @override

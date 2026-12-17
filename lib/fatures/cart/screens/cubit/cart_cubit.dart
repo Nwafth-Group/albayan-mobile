@@ -8,14 +8,17 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../utils/helpers.dart';
+import '../../../../utils/shared_pref_helper.dart';
 import '../../data/datasource/cart_remote_data_source.dart';
 import '../../data/models/cart_item_model.dart';
 import '../../data/models/cart_model.dart';
 import '../../utils/cart_events.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'cart_state.dart';
 
-class CartCubit extends Cubit<CartState> {
+class CartCubit extends Cubit<CartState>
+    with SafeEmitMixin<CartState> {
   final CartRemoteDataSource dataSource;
 
   StreamSubscription<void>? _cartChangesSub;
@@ -37,6 +40,12 @@ class CartCubit extends Cubit<CartState> {
   Future<void> refresh() => _fetch();
 
   Future<void> _fetch() async {
+    // Guests have no cart: `/reader/cart` would answer 401, which signs the
+    // app out and sends the guest back to the login screen.
+    if (!SharedPrefHelper.isLoggedIn()) {
+      emit(state.copyWith(status: CartStatus.empty, cart: CartModel.empty));
+      return;
+    }
     emit(state.copyWith(status: CartStatus.loading, error: null));
     try {
       final cart = await dataSource.getCart();
@@ -87,6 +96,7 @@ class CartCubit extends Cubit<CartState> {
   }
 
   Future<void> _doRefreshSilently() async {
+    if (!SharedPrefHelper.isLoggedIn()) return;
     final generation = _generation;
     try {
       final cart = await dataSource.getCart();

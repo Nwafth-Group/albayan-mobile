@@ -1,4 +1,3 @@
-
 // ============================================
 // FILE: lib/fatures/articles/screens/widgets/similar_article_card.dart
 // ============================================
@@ -61,7 +60,9 @@ class SimilarArticleCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${article.author} , ${article.issueNumber.toString().padLeft(4, '0')}',
+                    article.issueNumber > 0
+                        ? '${article.author} , ${article.issueNumber.toString().padLeft(4, '0')}'
+                        : article.author,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -88,8 +89,9 @@ class SimilarArticleCard extends StatelessWidget {
                       const Spacer(),
                       if (article.publishedAt != null)
                         Text(
-                          DateFormat('MMM d, yyyy')
-                              .format(article.publishedAt!),
+                          DateFormat(
+                            'MMM d, yyyy',
+                          ).format(article.publishedAt!),
                           style: const TextStyle(
                             fontSize: AppDimensions.fontSizeSmall,
                             color: AppColors.textLight,
@@ -150,7 +152,10 @@ class _Cover extends StatelessWidget {
 
   Widget _ph() => Container(
     color: AppColors.surfaceVariant,
-    child: const Icon(Icons.menu_book_outlined,
-        color: AppColors.textLight, size: 24),
+    child: const Icon(
+      Icons.menu_book_outlined,
+      color: AppColors.textLight,
+      size: 24,
+    ),
   );
 }

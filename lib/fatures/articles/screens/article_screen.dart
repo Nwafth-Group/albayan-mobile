@@ -245,17 +245,19 @@ class _ArticleViewState extends State<_ArticleView>
           isActive: isInLibrary(
             type: LibraryItemType.article,
             id: article.id,
-            owned: article.isOwned,
+            owned: article.isInLibrary,
           ),
           onTap: () async {
             if (article.isFree) {
               final added = await addFreeToLibrary(
                 type: LibraryItemType.article,
                 id: article.id,
-                alreadyInLibrary: article.isOwned,
+                alreadyInLibrary: article.isInLibrary,
               );
-              if (!added || !context.mounted) return;
-              context.read<ArticleCubit>().markInLibrary();
+              if (!context.mounted) return;
+              // Free content opens even when it couldn't be added (e.g. a
+              // guest, who has no library).
+              if (added) context.read<ArticleCubit>().markInLibrary();
             }
             _openArticle(article);
           },
@@ -309,7 +311,7 @@ class _ArticleViewState extends State<_ArticleView>
     final added = await addFreeToLibrary(
       type: LibraryItemType.article,
       id: article.id,
-      alreadyInLibrary: article.isOwned,
+      alreadyInLibrary: article.isInLibrary,
     );
     if (!mounted) return;
     if (added) context.read<ArticleCubit>().markInLibrary();
@@ -386,7 +388,7 @@ class _ArticleViewState extends State<_ArticleView>
                     child: CustomButton(
                       text: article.isFree
                           ? AppStrings.addToCart.tr()
-                          : '${AppStrings.addToCart.tr()} ${article.effectivePrice.toStringAsFixed(2)}${AppStrings.currencySar.tr()}',
+                          : '${AppStrings.addToCart.tr()} ${article.effectivePrice.toStringAsFixed(2)} ${AppStrings.currencySar.tr()}',
                       isLoading: isAddingToCart,
                       onPressed: () =>
                           addToCart(type: CartItemType.article, id: article.id),

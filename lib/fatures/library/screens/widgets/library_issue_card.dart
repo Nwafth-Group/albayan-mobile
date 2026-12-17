@@ -30,11 +30,11 @@ class LibraryIssueCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AspectRatio(
-            aspectRatio: 0.9,
+          // The cover takes what the grid cell leaves after the two text
+          // lines, so the card can't overflow at larger text sizes.
+          Expanded(
             child: Stack(
               children: [
                 Positioned.fill(

@@ -15,10 +15,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/datasource/authors_remote_data_source.dart';
 import '../../data/models/author_details_model.dart';
 import '../../data/models/book_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'author_state.dart';
 
-class AuthorCubit extends Cubit<AuthorState> {
+class AuthorCubit extends Cubit<AuthorState>
+    with SafeEmitMixin<AuthorState> {
   final AuthorsRemoteDataSource dataSource;
   final String authorId;
 

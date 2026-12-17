@@ -6,11 +6,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/datasource/settings_remote_data_source.dart';
 import '../../data/models/order_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 /// Starts from the order already loaded by the list, then refreshes it from
 /// `GET /reader/orders/{id}`. Failures keep the order on screen (the list
 /// copy is complete), so the state is simply the latest [OrderModel].
-class OrderDetailsCubit extends Cubit<OrderModel> {
+class OrderDetailsCubit extends Cubit<OrderModel>
+    with SafeEmitMixin<OrderModel> {
   final SettingsRemoteDataSource dataSource;
   final String languageCode;
 

@@ -25,16 +25,16 @@ class LanguageModel {
   });
 
   factory LanguageModel.fromJson(Map<String, dynamic> json) {
-    final image = json['image'] as Map<String, dynamic>?;
+    final image = json['image'];
     return LanguageModel(
-      id:        json['id']         as String,
-      nameAr:    json['name_ar']    as String,
-      nameEn:    json['name_en']    as String,
-      code:      json['code']       as String,
-      direction: json['direction']  as String,
+      id:        json['id']?.toString() ?? '',
+      nameAr:    json['name_ar']?.toString() ?? '',
+      nameEn:    json['name_en']?.toString() ?? '',
+      code:      json['code']?.toString() ?? '',
+      direction: json['direction']?.toString() ?? 'ltr',
       isDefault: json['is_default'] == true,
-      sortOrder: json['sort_order'] as int,
-      imageUrl:  image?['url']      as String?,
+      sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
+      imageUrl:  image is Map ? image['url'] as String? : null,
     );
   }
 

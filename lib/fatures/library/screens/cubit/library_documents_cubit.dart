@@ -10,10 +10,12 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../data/datasource/library_documents_remote_data_source.dart';
 import '../../data/models/personal_document_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'library_documents_state.dart';
 
-class LibraryDocumentsCubit extends Cubit<LibraryDocumentsState> {
+class LibraryDocumentsCubit extends Cubit<LibraryDocumentsState>
+    with SafeEmitMixin<LibraryDocumentsState> {
   final LibraryDocumentsRemoteDataSource dataSource;
 
   LibraryDocumentsCubit(this.dataSource) : super(const LibraryDocumentsState());

@@ -200,10 +200,9 @@ class _SearchViewState extends State<_SearchView> with AddToCartStateMixin {
                 onTap: () => AppNavigator.push(
                   ArticleScreen(articleId: article.id),
                 ),
-                onFavoriteTap: () {
-                  // TODO: wire favorite toggle once a favorite endpoint
-                  // for search results is available.
-                },
+                onFavoriteTap: () => context
+                    .read<SearchInitialCubit>()
+                    .toggleFavorite(article.id),
                 onCartTap: () =>
                     addToCart(type: CartItemType.article, id: article.id),
               ),

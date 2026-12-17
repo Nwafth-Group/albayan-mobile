@@ -11,15 +11,15 @@ import '../../../utils/constants.dart';
 import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/empty_state_widget.dart';
 import '../data/models/notification_model.dart';
-import '../data/notifications_mock_data.dart';
 import 'widgets/notification_tile.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
 
-  // TODO: replace with a real cubit + datasource once a notifications
-  // endpoint exists. For now the screen renders straight from mock data.
-  static List<AppNotificationModel> _load() => mockNotifications();
+  // TODO(api): load from a real cubit + datasource once a notifications
+  // endpoint exists. Until then the screen shows its empty state — never
+  // the sample data in notifications_mock_data.dart.
+  static List<AppNotificationModel> _load() => [];
 
   /// Groups notifications into "Today" / "Yesterday" / formatted-date
   /// sections, preserving each group's original (already sorted) order.

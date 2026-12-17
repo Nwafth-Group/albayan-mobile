@@ -11,10 +11,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../issues/data/models/pagination_meta.dart';
 import '../../data/datasource/corners_remote_data_source.dart';
 import '../../data/models/corner_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'corners_list_state.dart';
 
-class CornersListCubit extends Cubit<CornersListState> {
+class CornersListCubit extends Cubit<CornersListState>
+    with SafeEmitMixin<CornersListState> {
   final CornersRemoteDataSource dataSource;
 
   CornersListCubit(this.dataSource) : super(const CornersListState());

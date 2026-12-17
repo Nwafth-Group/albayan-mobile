@@ -15,10 +15,12 @@ import '../../../../utils/constants.dart';
 import '../../data/datasource/reader_remote_datasource.dart';
 import '../../data/models/reader_models.dart';
 import '../../data/reader_local_storage.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'reader_state.dart';
 
-class ReaderCubit extends Cubit<ReaderState> {
+class ReaderCubit extends Cubit<ReaderState>
+    with SafeEmitMixin<ReaderState> {
   final ReaderLocalStorage storage;
   final ReaderRemoteDataSource remote;
   final ReaderBook book;

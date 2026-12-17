@@ -12,10 +12,12 @@ import '../../../issues/data/models/pagination_meta.dart';
 import '../../data/datasource/favorites_remote_data_source.dart';
 import '../../data/favorites_sync.dart';
 import '../../data/models/favorite_item_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'favorites_state.dart';
 
-class FavoritesCubit extends Cubit<FavoritesState> {
+class FavoritesCubit extends Cubit<FavoritesState>
+    with SafeEmitMixin<FavoritesState> {
   final FavoritesRemoteDataSource dataSource;
 
   bool _isFetching = false;

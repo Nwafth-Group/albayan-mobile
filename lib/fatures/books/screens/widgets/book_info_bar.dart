@@ -98,7 +98,11 @@ class BookInfoBar extends StatelessWidget {
               TextSpan(
                 children: [
                   TextSpan(
-                    text: book.effectivePrice.toStringAsFixed(0),
+                    // Whole prices stay short ("27"); others keep their
+                    // decimals so 0.02 isn't shown as "0".
+                    text: book.effectivePrice % 1 == 0
+                        ? book.effectivePrice.toStringAsFixed(0)
+                        : book.effectivePrice.toStringAsFixed(2),
                     style: const TextStyle(
                       fontSize: AppDimensions.fontSizeLarge,
                       fontWeight: FontWeight.bold,
@@ -106,7 +110,7 @@ class BookInfoBar extends StatelessWidget {
                     ),
                   ),
                   TextSpan(
-                    text: AppStrings.currencySar.tr(),
+                    text: ' ${AppStrings.currencySar.tr()}',
                     style: const TextStyle(
                       fontSize: AppDimensions.fontSizeSmall,
                       fontWeight: FontWeight.bold,

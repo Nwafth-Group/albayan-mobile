@@ -9,6 +9,7 @@ import '../../../cart/data/models/cart_model.dart';
 import '../../../cart/data/models/checkout_order_model.dart';
 import '../../data/datasource/settings_remote_data_source.dart';
 import '../../data/models/order_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 enum InvoiceStatus { loading, success, failure }
 
@@ -41,7 +42,8 @@ class InvoiceState extends Equatable {
 /// shared [InvoiceScreen] with just an order id, instead of carrying around
 /// an already-loaded [OrderModel]. The endpoint has no line items, so
 /// `order.items` is always empty here.
-class InvoiceCubit extends Cubit<InvoiceState> {
+class InvoiceCubit extends Cubit<InvoiceState>
+    with SafeEmitMixin<InvoiceState> {
   final SettingsRemoteDataSource dataSource;
   final String orderId;
   final String languageCode;

@@ -12,10 +12,12 @@ import '../../../favorites/data/favorites_sync.dart';
 import '../../../favorites/data/models/favorite_item_model.dart';
 import '../../data/datasource/issues_remote_data_source.dart';
 import '../../data/models/issue_detail_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'issue_details_state.dart';
 
-class IssueDetailsCubit extends Cubit<IssueDetailsState> {
+class IssueDetailsCubit extends Cubit<IssueDetailsState>
+    with SafeEmitMixin<IssueDetailsState> {
   final IssuesRemoteDataSource dataSource;
   final String issueId;
 

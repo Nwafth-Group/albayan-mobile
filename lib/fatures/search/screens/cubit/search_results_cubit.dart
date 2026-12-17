@@ -14,12 +14,14 @@ import '../../../issues/data/models/pagination_meta.dart';
 import '../../data/datasource/search_remote_data_source.dart';
 import '../../data/models/advanced_search_filter.dart';
 import '../../data/models/search_result_item_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'search_results_state.dart';
 
 /// Drives one results tab (articles / books / issues) of `GET /public/search`.
 /// [filter] already has `contentType` set to this tab's type.
-class SearchResultsCubit extends Cubit<SearchResultsState> {
+class SearchResultsCubit extends Cubit<SearchResultsState>
+    with SafeEmitMixin<SearchResultsState> {
   final SearchRemoteDataSource dataSource;
   final AdvancedSearchFilter filter;
 

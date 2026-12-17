@@ -1,4 +1,3 @@
-
 // ============================================
 // FILE: lib/fatures/books/screens/widgets/author_promo_card.dart
 // ============================================
@@ -46,26 +45,30 @@ class AuthorPromoCard extends StatelessWidget {
                     height: 1.3,
                   ),
                 ),
-                const SizedBox(height: AppDimensions.paddingMedium),
-                GestureDetector(
-                  onTap: onBuyNow,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Text(
-                      AppStrings.buyNow.tr(),
-                      style: const TextStyle(
-                        color: AppColors.white,
-                        fontSize: AppDimensions.fontSizeSmall,
-                        fontWeight: FontWeight.w600,
+                if (onBuyNow != null) ...[
+                  const SizedBox(height: AppDimensions.paddingMedium),
+                  GestureDetector(
+                    onTap: onBuyNow,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Text(
+                        AppStrings.buyNow.tr(),
+                        style: const TextStyle(
+                          color: AppColors.white,
+                          fontSize: AppDimensions.fontSizeSmall,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

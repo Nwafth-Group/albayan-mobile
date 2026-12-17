@@ -7,10 +7,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/datasource/settings_remote_data_source.dart';
 import '../../data/models/policy_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'policy_state.dart';
 
-class PolicyCubit extends Cubit<PolicyState> {
+class PolicyCubit extends Cubit<PolicyState>
+    with SafeEmitMixin<PolicyState> {
   final SettingsRemoteDataSource dataSource;
   final PolicyType type;
 

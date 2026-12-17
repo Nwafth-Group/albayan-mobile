@@ -66,7 +66,7 @@ class _AdvancedSearchView extends StatefulWidget {
 }
 
 class _AdvancedSearchViewState extends State<_AdvancedSearchView> {
-  static const _defaultPriceRange = RangeValues(50, 100);
+  static const _defaultPriceRange = RangeValues(10, 1000);
 
   final Set<String> _selectedWriterIds = {};
   String? _selectedCategoryId;
@@ -82,7 +82,12 @@ class _AdvancedSearchViewState extends State<_AdvancedSearchView> {
   String? _selectedKeywordId;
   String? _languageCode;
 
-  double _rating = 4;
+  double _rating = 0;
+
+  // Price and rating only filter once the user moves them; otherwise the
+  // defaults (50–100, 4★) would hide free and unrated content.
+  bool _priceSet = false;
+  bool _ratingSet = false;
 
   void _reset() {
     setState(() {
@@ -95,7 +100,9 @@ class _AdvancedSearchViewState extends State<_AdvancedSearchView> {
       _priceRange = _defaultPriceRange;
       _selectedKeywordId = null;
       _languageCode = null;
-      _rating = 4;
+      _rating = 0;
+      _priceSet = false;
+      _ratingSet = false;
     });
   }
 
@@ -106,12 +113,12 @@ class _AdvancedSearchViewState extends State<_AdvancedSearchView> {
       fromDate: _fromDate,
       toDate: _toDate,
       contentType: _type.name,
-      priceFrom: _priceRange.start.roundToDouble(),
-      priceTo: _priceRange.end.roundToDouble(),
+      priceFrom: _priceSet ? _priceRange.start.roundToDouble() : null,
+      priceTo: _priceSet ? _priceRange.end.roundToDouble() : null,
       categoryId: _selectedCategoryId,
       cornerId: _selectedCornerId,
       languageCode: _languageCode,
-      minRating: _rating,
+      minRating: _ratingSet ? _rating : null,
       keywordId: _selectedKeywordId,
     );
     AppNavigator.push(AdvancedSearchResultsScreen(filter: filter));
@@ -308,7 +315,10 @@ class _AdvancedSearchViewState extends State<_AdvancedSearchView> {
         const SizedBox(height: AppDimensions.paddingSmall),
         _PriceRangeCard(
           range: _priceRange,
-          onChanged: (v) => setState(() => _priceRange = v),
+          onChanged: (v) => setState(() {
+            _priceRange = v;
+            _priceSet = true;
+          }),
         ),
         if (state.keywords.isNotEmpty) ...[
           const SizedBox(height: AppDimensions.paddingLarge),
@@ -381,7 +391,10 @@ class _AdvancedSearchViewState extends State<_AdvancedSearchView> {
         const SizedBox(height: AppDimensions.paddingSmall),
         _RatingStars(
           rating: _rating,
-          onChanged: (v) => setState(() => _rating = v),
+          onChanged: (v) => setState(() {
+            _rating = v;
+            _ratingSet = true;
+          }),
         ),
         const SizedBox(height: AppDimensions.paddingXLarge),
         CustomButton(

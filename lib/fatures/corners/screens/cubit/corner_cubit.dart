@@ -16,10 +16,12 @@ import '../../data/datasource/corners_remote_data_source.dart';
 import '../../data/models/corner_article_model.dart';
 import '../../data/models/corner_articles_filter.dart';
 import '../../data/models/corner_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'corner_state.dart';
 
-class CornerCubit extends Cubit<CornerState> {
+class CornerCubit extends Cubit<CornerState>
+    with SafeEmitMixin<CornerState> {
   final CornersRemoteDataSource dataSource;
   final String cornerId;
 

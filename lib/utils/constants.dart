@@ -24,9 +24,29 @@ class FeatureFlags {
   /// Store — set to false to hide it.
   static const bool manageSubscriptionEnabled = true;
 
-  /// Email / Mobile tabs on the login screen. false = email login only
-  /// (mobile tab hidden). Set to true to bring mobile (OTP) login back.
+  /// Email / Mobile tabs on the login and register screens. false = email
+  /// login and sign-up only (mobile tabs hidden). Set to true to bring
+  /// mobile (OTP) login and sign-up back.
   static const bool mobileLoginEnabled = false;
+
+  /// Features whose backend doesn't exist yet. They stay hidden (rather than
+  /// showing "coming soon" or silently discarding input) until it does.
+  /// Settings → Redeem Gift (needs a redeem endpoint).
+  static const bool redeemGiftEnabled = false;
+
+  /// Profile → reading-hours reminder (needs a profile field).
+  static const bool readingHoursEnabled = false;
+
+  /// About Us → "Watch our story" video (needs the video URL).
+  static const bool storyVideoEnabled = false;
+
+  /// Settings → Rate Application opens the app's store page. Turn on once
+  /// the app is publicly listed (until then Play shows "Item not found").
+  static const bool rateAppEnabled = false;
+
+  /// The app's App Store id (digits after `id` in its App Store URL), for
+  /// "Rate Application" on iOS. Null hides that entry on iOS.
+  static const String? appStoreId = null;
 }
 
 /// Apple's standard licensed-application EULA — linked from the
@@ -591,6 +611,8 @@ class AppStrings {
       'order_payment_verifying_android';
   static const String playOrderAlreadyOwned = 'play_order_already_owned';
   static const String storeSingleItemOnly = 'store_single_item_only';
+  static const String mobileAppPaymentRequired =
+      'mobile_app_payment_required';
   static const String cartTypeBook = 'cart_type_book';
   static const String cartTypeArticle = 'cart_type_article';
   static const String cartTypeIssue = 'cart_type_issue';
@@ -851,6 +873,8 @@ class AppStrings {
   static const String guestModeSubtitle = 'guest_mode_subtitle';
   static const String login = 'login';
   static const String loginToUseFavorites = 'login_to_use_favorites';
+  static const String loginToAddToCart = 'login_to_add_to_cart';
+  static const String loginToUseLibrary = 'login_to_use_library';
   static const String loginToViewLibrary = 'login_to_view_library';
 
   // ── Home ──────────────────────────────────────────────────

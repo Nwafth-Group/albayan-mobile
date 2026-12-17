@@ -18,9 +18,14 @@ class LanguageRemoteDataSource {
       ApiConstants.getLanguages,
       queryParameters: {'search': search},
     );
-    final items = response['data']['items'] as List<dynamic>;
+    // `data` is a bare list; older API builds wrapped it as `{items: [...]}`.
+    final data = response['data'];
+    final items = data is List
+        ? data
+        : (data is Map ? data['items'] as List<dynamic>? : null) ?? const [];
     return items
-        .map((e) => LanguageModel.fromJson(e as Map<String, dynamic>))
+        .whereType<Map<String, dynamic>>()
+        .map(LanguageModel.fromJson)
         .toList();
   }
 

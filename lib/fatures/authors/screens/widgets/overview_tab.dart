@@ -1,4 +1,3 @@
-
 // ============================================
 // FILE: lib/fatures/authors/screens/widgets/overview_tab.dart
 // ============================================
@@ -34,72 +33,75 @@ class OverviewTab extends StatelessWidget {
         AppDimensions.paddingLarge,
       ),
       children: [
-        // Promo card
-        Container(
-          padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppStrings.exploreLatestBooks.tr(),
-                      style: const TextStyle(
-                        fontSize: AppDimensions.fontSizeLarge,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                        height: 1.3,
+        // Promo card — only when there are books to jump to.
+        if (onReadNow != null)
+          Container(
+            padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppStrings.exploreLatestBooks.tr(),
+                        style: const TextStyle(
+                          fontSize: AppDimensions.fontSizeLarge,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                          height: 1.3,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: AppDimensions.paddingMedium),
-                    GestureDetector(
-                      onTap: onReadNow,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          AppStrings.readNow.tr(),
-                          style: const TextStyle(
-                            color: AppColors.white,
-                            fontSize: AppDimensions.fontSizeSmall,
-                            fontWeight: FontWeight.w600,
+                      const SizedBox(height: AppDimensions.paddingMedium),
+                      GestureDetector(
+                        onTap: onReadNow,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            AppStrings.readNow.tr(),
+                            style: const TextStyle(
+                              color: AppColors.white,
+                              fontSize: AppDimensions.fontSizeSmall,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppDimensions.paddingSmall),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-                child: SizedBox(
-                  width: 90,
-                  height: 90,
-                  child: author.image != null && author.image!.isNotEmpty
-                      ? Image.network(
-                          author.image!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
-                              const AuthorPlaceholder(),
-                        )
-                      : const AuthorPlaceholder(),
+                const SizedBox(width: AppDimensions.paddingSmall),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(
+                    AppDimensions.radiusMedium,
+                  ),
+                  child: SizedBox(
+                    width: 90,
+                    height: 90,
+                    child: author.image != null && author.image!.isNotEmpty
+                        ? Image.network(
+                            author.image!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) =>
+                                const AuthorPlaceholder(),
+                          )
+                        : const AuthorPlaceholder(),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
 
         // Biography
         if (author.biography != null &&
@@ -156,6 +158,7 @@ class OverviewTab extends StatelessWidget {
     );
   }
 }
+
 /// The author's `social_links` (keyed by platform), each opening the
 /// author's account externally. Unknown platforms get a generic link icon.
 class _SocialLinks extends StatelessWidget {

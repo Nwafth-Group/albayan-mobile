@@ -1,4 +1,3 @@
-
 // ============================================
 // FILE: lib/fatures/issues/data/models/issue_detail_model.dart
 // ============================================
@@ -15,8 +14,8 @@ class IssueDetailModel {
   final bool isFavorite;
   final bool isOwned;
 
-  /// In My Library (`is_owned`). Unlike [isOwned] this excludes
-  /// `is_bought`, so it follows the library toggle.
+  /// In My Library. Follows the library toggle, unlike [isOwned]
+  /// (free issues come back `is_owned: true` without being in the library).
   final bool isInLibrary;
 
   // Hijri
@@ -76,15 +75,13 @@ class IssueDetailModel {
       individualPurchaseAllowed: json['individual_purchase_allowed'] == true,
       isFavorite: json['is_favorite'] == true,
       // Owned/bought, or (free) added to My Library.
-      isOwned: json['is_owned'] == true ||
+      isOwned:
+          json['is_owned'] == true ||
           json['is_bought'] == true ||
           json['is_in_library'] == true ||
           json['in_library'] == true ||
           json['in_my_library'] == true,
-      isInLibrary: json['is_owned'] == true ||
-          json['is_in_library'] == true ||
-          json['in_library'] == true ||
-          json['in_my_library'] == true,
+      isInLibrary: _inLibrary(json),
       hYear: _toInt(json['h_year']),
       hMonthNumber: _toInt(json['h_month_number']),
       hMonthNameAr: json['h_month_name_ar']?.toString() ?? '',
@@ -135,6 +132,15 @@ class IssueDetailModel {
       shortIntroduction: shortIntroduction,
       indexPreview: indexPreview,
     );
+  }
+
+  /// The API's explicit library flag when it sends one; older responses
+  /// only had `is_owned`.
+  static bool _inLibrary(Map<String, dynamic> json) {
+    for (final key in const ['in_library', 'is_in_library', 'in_my_library']) {
+      if (json.containsKey(key)) return json[key] == true;
+    }
+    return json['is_owned'] == true;
   }
 
   static int _toInt(dynamic v) {

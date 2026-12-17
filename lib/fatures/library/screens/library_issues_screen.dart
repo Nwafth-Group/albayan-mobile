@@ -7,10 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../utils/api_client.dart';
+import '../../../utils/app_navigator.dart';
 import '../../../utils/constants.dart';
 import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/empty_state_widget.dart';
 import '../../../widgets/loading_widget.dart';
+import '../../issues/screens/issue_details_screen.dart';
 import '../data/datasource/library_remote_data_source.dart';
 import 'cubit/library_issues_cubit.dart';
 import 'widgets/library_issue_card.dart';
@@ -127,6 +129,9 @@ class _LibraryIssuesViewState extends State<_LibraryIssuesView> {
                             final issue = state.issues[index];
                             return LibraryIssueCard(
                               issue: issue,
+                              onTap: () => AppNavigator.push(
+                                IssueDetailsScreen(issueId: issue.id),
+                              ),
                               onDelete: () => context
                                   .read<LibraryIssuesCubit>()
                                   .remove(issue.id),

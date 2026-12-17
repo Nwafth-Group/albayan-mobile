@@ -12,11 +12,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/datasource/issues_remote_data_source.dart';
 import '../../data/models/issue_model.dart';
 import '../../data/models/pagination_meta.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'issues_state.dart';
 
 
-class IssuesCubit extends Cubit<IssuesState> {
+class IssuesCubit extends Cubit<IssuesState>
+    with SafeEmitMixin<IssuesState> {
   final IssuesRemoteDataSource dataSource;
 
   /// The filter the page started with — what "Reset" returns to.
@@ -83,7 +85,13 @@ class IssuesCubit extends Cubit<IssuesState> {
         page: page,
       );
 
-      final merged = reset ? result.items : [...state.issues, ...result.items];
+      // Archive rows are a (Hijri, Gregorian) pair: `h_year` returns the
+      // whole Hijri year, so keep only that row's Gregorian year.
+      final filter = state.filter;
+      final items = filter.hYear != null && filter.year != null
+          ? result.items.where((i) => i.gYear == filter.year).toList()
+          : result.items;
+      final merged = reset ? items : [...state.issues, ...items];
 
       emit(state.copyWith(
         status: merged.isEmpty ? IssuesStatus.empty : IssuesStatus.success,

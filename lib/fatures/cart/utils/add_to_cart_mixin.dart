@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 
 import '../../../utils/api_client.dart';
 import '../../../utils/app_navigator.dart';
+import '../../../utils/auth_gate.dart';
 import '../../../utils/constants.dart';
 import '../data/datasource/cart_remote_data_source.dart';
 import '../data/models/cart_item_model.dart';
@@ -46,6 +47,7 @@ mixin AddToCartStateMixin<T extends StatefulWidget> on State<T> {
     bool isGift = false,
   }) async {
     if (_addingToCart || _addingGift) return;
+    if (!AuthGate.requireLogin(AppStrings.loginToAddToCart)) return;
     setState(() => _setBusy(isGift, true));
     try {
       await _cartDataSource.addItem(

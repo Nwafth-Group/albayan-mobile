@@ -1,4 +1,3 @@
-
 // ============================================
 // FILE: lib/fatures/articles/data/models/article_model.dart
 // ============================================
@@ -50,8 +49,12 @@ class ArticleModel {
   final int rateCount;
   final bool isFavorite;
 
-  /// `is_owned` — already in the reader's library.
+  /// Owned (bought, free, or in My Library) — can be read.
   final bool isOwned;
+
+  /// In My Library. Follows the library toggle, unlike [isOwned]
+  /// (free articles come back `is_owned: true` without being in it).
+  final bool isInLibrary;
   final bool allowedRating;
   final bool allowedCommenting;
   final List<KeywordModel> keywords;
@@ -75,6 +78,7 @@ class ArticleModel {
     required this.rateCount,
     required this.isFavorite,
     this.isOwned = false,
+    this.isInLibrary = false,
     required this.allowedRating,
     required this.allowedCommenting,
     required this.keywords,
@@ -88,11 +92,7 @@ class ArticleModel {
 
   /// "Eng, Arb" style label from ['en','ar'].
   String get languageLabel {
-    const map = {
-      'en': 'Eng',
-      'ar': 'Arb',
-      'fr': 'Fr',
-    };
+    const map = {'en': 'Eng', 'ar': 'Arb', 'fr': 'Fr'};
     if (languageOptions.isEmpty) return '-';
     return languageOptions
         .map((c) => map[c.toLowerCase()] ?? c.toUpperCase())
@@ -120,31 +120,35 @@ class ArticleModel {
           ? null
           : DateTime.tryParse(json['published_at'].toString()),
       price: json['price'] is num ? json['price'] as num : 0,
-      finalPrice:
-          json['final_price'] is num ? json['final_price'] as num : null,
+      finalPrice: json['final_price'] is num
+          ? json['final_price'] as num
+          : null,
       freeFlag: json['is_free'] == true,
       rate: _toDouble(json['rate']),
       rateCount: _toInt(json['rate_count']),
       isFavorite: json['is_favorite'] == true,
       // Owned, or (free) added to My Library.
-      isOwned: json['is_owned'] == true ||
+      isOwned:
+          json['is_owned'] == true ||
           json['is_in_library'] == true ||
           json['in_library'] == true ||
           json['in_my_library'] == true,
+      isInLibrary: _inLibrary(json),
       allowedRating: json['allowed_rating'] == true,
       allowedCommenting: json['allowed_commenting'] == true,
       keywords: rawKeywords is List
           ? rawKeywords
-          .whereType<Map<String, dynamic>>()
-          .map(KeywordModel.fromJson)
-          .toList()
+                .whereType<Map<String, dynamic>>()
+                .map(KeywordModel.fromJson)
+                .toList()
           : const [],
-      languageOptions:
-      rawLangs is List ? rawLangs.map((e) => e.toString()).toList() : const [],
+      languageOptions: rawLangs is List
+          ? rawLangs.map((e) => e.toString()).toList()
+          : const [],
     );
   }
 
-  ArticleModel copyWith({bool? isFavorite, bool? isOwned}) {
+  ArticleModel copyWith({bool? isFavorite, bool? isOwned, bool? isInLibrary}) {
     return ArticleModel(
       id: id,
       title: title,
@@ -163,11 +167,21 @@ class ArticleModel {
       rateCount: rateCount,
       isFavorite: isFavorite ?? this.isFavorite,
       isOwned: isOwned ?? this.isOwned,
+      isInLibrary: isInLibrary ?? this.isInLibrary,
       allowedRating: allowedRating,
       allowedCommenting: allowedCommenting,
       keywords: keywords,
       languageOptions: languageOptions,
     );
+  }
+
+  /// The API's explicit library flag when it sends one; older responses
+  /// only had `is_owned`.
+  static bool _inLibrary(Map<String, dynamic> json) {
+    for (final key in const ['in_library', 'is_in_library', 'in_my_library']) {
+      if (json.containsKey(key)) return json[key] == true;
+    }
+    return json['is_owned'] == true;
   }
 
   static int _toInt(dynamic v) {

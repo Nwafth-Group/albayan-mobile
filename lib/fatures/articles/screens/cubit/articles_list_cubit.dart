@@ -14,10 +14,12 @@ import '../../../favorites/data/models/favorite_item_model.dart';
 import '../../../issues/data/models/pagination_meta.dart';
 import '../../data/datasource/articles_remote_data_source.dart';
 import '../../data/models/articles_filter.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'articles_list_state.dart';
 
-class ArticlesListCubit extends Cubit<ArticlesListState> {
+class ArticlesListCubit extends Cubit<ArticlesListState>
+    with SafeEmitMixin<ArticlesListState> {
   final ArticlesRemoteDataSource dataSource;
 
   ArticlesListCubit(this.dataSource) : super(const ArticlesListState()) {

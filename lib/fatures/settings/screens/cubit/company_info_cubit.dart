@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/datasource/company_remote_data_source.dart';
 import '../../data/models/company_info_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 enum CompanyInfoStatus { loading, success, failure }
 
@@ -21,7 +22,8 @@ class CompanyInfoState extends Equatable {
 }
 
 /// Loads the shared company info (cached per session by [CompanyInfoStore]).
-class CompanyInfoCubit extends Cubit<CompanyInfoState> {
+class CompanyInfoCubit extends Cubit<CompanyInfoState>
+    with SafeEmitMixin<CompanyInfoState> {
   final CompanyRemoteDataSource dataSource;
 
   CompanyInfoCubit(this.dataSource) : super(const CompanyInfoState());

@@ -8,12 +8,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../issues/data/models/pagination_meta.dart';
 import '../../data/datasource/subscription_remote_data_source.dart';
 import '../../data/models/subscription_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'subscription_history_state.dart';
 
 /// Subscription History — `GET /reader/subscriptions/history`, paginated.
 /// Plans are loaded alongside so each card can show its price / features.
-class SubscriptionHistoryCubit extends Cubit<SubscriptionHistoryState> {
+class SubscriptionHistoryCubit extends Cubit<SubscriptionHistoryState>
+    with SafeEmitMixin<SubscriptionHistoryState> {
   final SubscriptionRemoteDataSource dataSource;
   final String languageCode;
 

@@ -222,16 +222,20 @@ class _OrderDetailsBody extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: SettingsButtonPair(
-        secondaryText: AppStrings.downloadInvoice.tr(),
-        primaryText: AppStrings.viewInvoice.tr(),
-        onSecondary: () => openInvoicePdf(
-          context,
-          orderId: order.id,
-          invoiceNumber: order.invoiceNumber,
-        ),
-        onPrimary: () => AppNavigator.push(InvoiceScreen(orderId: order.id)),
-      ),
+      // Only paid orders have an invoice; the API answers 404 otherwise.
+      bottomNavigationBar: order.status != OrderStatus.completed
+          ? null
+          : SettingsButtonPair(
+              secondaryText: AppStrings.downloadInvoice.tr(),
+              primaryText: AppStrings.viewInvoice.tr(),
+              onSecondary: () => openInvoicePdf(
+                context,
+                orderId: order.id,
+                invoiceNumber: order.invoiceNumber,
+              ),
+              onPrimary: () =>
+                  AppNavigator.push(InvoiceScreen(orderId: order.id)),
+            ),
     );
   }
 }

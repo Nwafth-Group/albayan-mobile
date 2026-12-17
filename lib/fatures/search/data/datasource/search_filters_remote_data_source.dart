@@ -39,7 +39,9 @@ class SearchFiltersRemoteDataSourceImpl implements SearchFiltersRemoteDataSource
   Future<KeywordsListResponse> getKeywords({required int page}) async {
     final response = await _api.get(
       ApiConstants.keywords,
-      queryParameters: {'page': page},
+      // Large pages: the backend's page order isn't stable, so small pages
+      // overlap (duplicates) and skip keywords.
+      queryParameters: {'page': page, 'per_page': 100},
     );
     final data = response['data'];
     if (data is Map<String, dynamic>) {

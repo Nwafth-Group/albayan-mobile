@@ -22,9 +22,16 @@ class AuthRemoteDataSource {
       queryParameters: {'search': search},
     );
 
-    final items = response['data']['items'] as List<dynamic>;
+    // `{items: [...]}` today; accept a bare list too (as /languages became).
+    final data = response['data'];
+    final items = data is List
+        ? data
+        : (data is Map ? data['items'] : null) is List
+        ? data['items'] as List
+        : const [];
     return items
-        .map((e) => CountryModel.fromJson(e as Map<String, dynamic>))
+        .whereType<Map<String, dynamic>>()
+        .map(CountryModel.fromJson)
         .toList();
   }
 

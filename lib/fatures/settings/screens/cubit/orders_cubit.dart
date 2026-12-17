@@ -8,10 +8,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../issues/data/models/pagination_meta.dart';
 import '../../data/datasource/settings_remote_data_source.dart';
 import '../../data/models/order_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'orders_state.dart';
 
-class OrdersCubit extends Cubit<OrdersState> {
+class OrdersCubit extends Cubit<OrdersState>
+    with SafeEmitMixin<OrdersState> {
   final SettingsRemoteDataSource dataSource;
 
   /// Language the localized titles / seller name are resolved to.

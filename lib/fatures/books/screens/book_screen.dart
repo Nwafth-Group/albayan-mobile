@@ -156,7 +156,15 @@ class _BookViewState extends State<_BookView>
             body: TabBarView(
               controller: _tabController,
               children: [
-                AboutBookTab(book: book),
+                AboutBookTab(
+                  book: book,
+                  onBuyNow: book.isFree || book.isOwned
+                      ? null
+                      : () => addToCart(
+                          type: CartItemType.book,
+                          id: widget.bookId,
+                        ),
+                ),
                 ReviewsTab(
                   book: book,
                   comments: state.comments,

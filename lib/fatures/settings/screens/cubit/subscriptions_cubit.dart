@@ -17,12 +17,14 @@ import '../../data/datasource/google_play_purchase_service.dart';
 import '../../data/datasource/subscription_store.dart';
 import '../../data/datasource/subscription_remote_data_source.dart';
 import '../../data/models/subscription_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'subscriptions_state.dart';
 
 /// My Subscriptions — the current subscription plus the plans offered in
 /// the Upgrade sheet, and the purchase call.
-class SubscriptionsCubit extends Cubit<SubscriptionsState> {
+class SubscriptionsCubit extends Cubit<SubscriptionsState>
+    with SafeEmitMixin<SubscriptionsState> {
   final SubscriptionRemoteDataSource dataSource;
   final String languageCode;
 
@@ -153,7 +155,13 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
       return true;
     } on StorePurchaseException catch (e) {
       if (!isClosed) {
-        emit(state.copyWith(isPurchasing: false, error: storeErrorMessage(e)));
+        // serverRejected: the backend's own message (ApiService's snackbar
+        // for it is hidden behind the plan sheet).
+        final message = storeErrorMessage(e) ??
+            (e.reason == StorePurchaseFailure.serverRejected
+                ? e.message
+                : null);
+        emit(state.copyWith(isPurchasing: false, error: message));
       }
       return false;
     } catch (e) {

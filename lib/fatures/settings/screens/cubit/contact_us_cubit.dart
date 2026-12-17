@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/datasource/company_remote_data_source.dart';
 import '../../data/models/company_info_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 enum ContactUsStatus { idle, sending, sent, failure }
 
@@ -22,7 +23,8 @@ class ContactUsState extends Equatable {
   List<Object?> get props => [status, error];
 }
 
-class ContactUsCubit extends Cubit<ContactUsState> {
+class ContactUsCubit extends Cubit<ContactUsState>
+    with SafeEmitMixin<ContactUsState> {
   final CompanyRemoteDataSource dataSource;
 
   ContactUsCubit(this.dataSource) : super(const ContactUsState());

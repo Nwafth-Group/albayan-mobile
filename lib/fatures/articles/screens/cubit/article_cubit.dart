@@ -1,4 +1,3 @@
-
 // ============================================
 // FILE: lib/fatures/articles/screens/cubit/article_cubit.dart
 // ============================================
@@ -15,10 +14,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/datasource/articles_remote_data_source.dart';
 import '../../data/models/article_model.dart';
 import '../../data/models/comment_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'article_state.dart';
 
-class ArticleCubit extends Cubit<ArticleState> {
+class ArticleCubit extends Cubit<ArticleState>
+    with SafeEmitMixin<ArticleState> {
   final ArticlesRemoteDataSource dataSource;
   final String articleId;
 
@@ -28,7 +29,7 @@ class ArticleCubit extends Cubit<ArticleState> {
   late final StreamSubscription<FavoriteChange> _favoriteSub;
 
   ArticleCubit(this.dataSource, {required this.articleId})
-      : super(const ArticleState()) {
+    : super(const ArticleState()) {
     // Keep the heart in sync when this article is (un)favorited elsewhere.
     _favoriteSub = FavoritesSync.changes.listen((c) {
       final a = state.article;
@@ -88,8 +89,8 @@ class ArticleCubit extends Cubit<ArticleState> {
   /// The article was just added to My Library — the read icon turns active.
   void markInLibrary() {
     final a = state.article;
-    if (isClosed || a == null || a.isOwned) return;
-    emit(state.copyWith(article: a.copyWith(isOwned: true)));
+    if (isClosed || a == null || a.isInLibrary) return;
+    emit(state.copyWith(article: a.copyWith(isOwned: true, isInLibrary: true)));
   }
 
   void _setFavorite(bool isFavorite) {
@@ -120,24 +121,31 @@ class ArticleCubit extends Cubit<ArticleState> {
   Future<void> _fetchComments({required int page, required bool reset}) async {
     if (_fetchingComments) return;
     _fetchingComments = true;
-    emit(state.copyWith(
-      commentsStatus:
-      reset ? ListStatus.loading : ListStatus.loadingMore,
-    ));
+    emit(
+      state.copyWith(
+        commentsStatus: reset ? ListStatus.loading : ListStatus.loadingMore,
+      ),
+    );
     try {
       final res = await dataSource.getComments(id: articleId, page: page);
       final merged = reset ? res.items : [...state.comments, ...res.items];
-      emit(state.copyWith(
-        commentsStatus:
-        merged.isEmpty ? ListStatus.empty : ListStatus.success,
-        comments: merged,
-        commentsMeta: res.meta,
-      ));
+      emit(
+        state.copyWith(
+          commentsStatus: merged.isEmpty
+              ? ListStatus.empty
+              : ListStatus.success,
+          comments: merged,
+          commentsMeta: res.meta,
+        ),
+      );
     } catch (_) {
-      emit(state.copyWith(
-        commentsStatus:
-        state.comments.isEmpty ? ListStatus.failure : ListStatus.success,
-      ));
+      emit(
+        state.copyWith(
+          commentsStatus: state.comments.isEmpty
+              ? ListStatus.failure
+              : ListStatus.success,
+        ),
+      );
     } finally {
       _fetchingComments = false;
     }
@@ -146,23 +154,29 @@ class ArticleCubit extends Cubit<ArticleState> {
   Future<void> _fetchSimilar({required int page, required bool reset}) async {
     if (_fetchingSimilar) return;
     _fetchingSimilar = true;
-    emit(state.copyWith(
-      similarStatus: reset ? ListStatus.loading : ListStatus.loadingMore,
-    ));
+    emit(
+      state.copyWith(
+        similarStatus: reset ? ListStatus.loading : ListStatus.loadingMore,
+      ),
+    );
     try {
       final res = await dataSource.getSimilar(id: articleId, page: page);
       final merged = reset ? res.items : [...state.similar, ...res.items];
-      emit(state.copyWith(
-        similarStatus:
-        merged.isEmpty ? ListStatus.empty : ListStatus.success,
-        similar: merged,
-        similarMeta: res.meta,
-      ));
+      emit(
+        state.copyWith(
+          similarStatus: merged.isEmpty ? ListStatus.empty : ListStatus.success,
+          similar: merged,
+          similarMeta: res.meta,
+        ),
+      );
     } catch (_) {
-      emit(state.copyWith(
-        similarStatus:
-        state.similar.isEmpty ? ListStatus.failure : ListStatus.success,
-      ));
+      emit(
+        state.copyWith(
+          similarStatus: state.similar.isEmpty
+              ? ListStatus.failure
+              : ListStatus.success,
+        ),
+      );
     } finally {
       _fetchingSimilar = false;
     }

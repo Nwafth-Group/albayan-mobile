@@ -234,18 +234,47 @@ class ApiService {
   }
 
   // ── Error handler ─────────────────────────────────────────────
+
+  /// A backend translation key (e.g. `messages.cart.foo_bar`) that came
+  /// back untranslated: dotted snake_case with no spaces.
+  static final RegExp _rawKeyPattern = RegExp(
+    r'^[a-z0-9_]+(\.[a-z0-9_]+)+$',
+  );
+
+  /// Server keys the app has its own translated text for.
+  static const Map<String, String> _knownServerKeys = {
+    'messages.cart.mobile_app_payment_required':
+        AppStrings.mobileAppPaymentRequired,
+  };
+
+  /// Never shows a raw translation key to the user: maps known keys to the
+  /// app's own strings and anything else to a generic message.
+  static String _readableServerMessage(String message) {
+    final trimmed = message.trim();
+    if (!_rawKeyPattern.hasMatch(trimmed)) return message;
+    developer.log('Untranslated server message: $trimmed', name: 'API');
+    final known = _knownServerKeys[trimmed];
+    return (known ?? AppStrings.somethingWentWrong).tr();
+  }
+
   String _handleError(DioException error) {
     if (_isUnauthenticatedError(error)) {
       return AppStrings.sessionExpired.tr();
     }
 
     if (error.response != null) {
+      // A server failure's message is internal (it can hold SQL, hosts and
+      // stack details) — never show it.
+      if ((error.response?.statusCode ?? 0) >= 500) {
+        return AppStrings.somethingWentWrong.tr();
+      }
+
       final data = error.response?.data;
 
       // Show field-level validation errors from `params`
-      if (data is Map && data['params'] != null) {
-        (data['params'] as Map<String, dynamic>).forEach((_, val) {
-          Helpers.showError(val.toString());
+      if (data is Map && data['params'] is Map) {
+        (data['params'] as Map).forEach((_, val) {
+          Helpers.showError(_readableServerMessage(val.toString()));
         });
       }
 
@@ -254,7 +283,7 @@ class ApiService {
       // never shown — a translated generic message is used instead.
       final message = data is Map ? data['message']?.toString() : null;
       return (message != null && message.trim().isNotEmpty)
-          ? message
+          ? _readableServerMessage(message)
           : AppStrings.somethingWentWrong.tr();
     }
 

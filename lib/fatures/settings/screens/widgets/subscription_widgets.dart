@@ -347,17 +347,18 @@ class _UpgradePlanSheet extends StatefulWidget {
 class _UpgradePlanSheetState extends State<_UpgradePlanSheet> {
   String? _selectedId;
 
+  /// Why the last purchase failed. Shown inside the sheet: a SnackBar would
+  /// land on the page's Scaffold, hidden behind this modal sheet.
+  String? _error;
+
   Future<void> _purchase(SubscriptionPlanModel plan) async {
     final cubit = context.read<SubscriptionsCubit>();
+    setState(() => _error = null);
     final ok = await cubit.purchase(plan);
     if (!mounted) return;
     if (!ok) {
-      final error = cubit.state.error;
-      if (SubscriptionStore.current != null && error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error), backgroundColor: AppColors.error),
-        );
-      }
+      final error = cubit.state.error?.trim();
+      setState(() => _error = (error == null || error.isEmpty) ? null : error);
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
@@ -482,14 +483,28 @@ class _UpgradePlanSheetState extends State<_UpgradePlanSheet> {
                                   highlighted: plan.id == selectedId,
                                   onTap: isCurrent || state.isPurchasing
                                       ? null
-                                      : () => setState(
-                                          () => _selectedId = plan.id,
-                                        ),
+                                      : () => setState(() {
+                                          _selectedId = plan.id;
+                                          _error = null;
+                                        }),
                                 ),
                               );
                             },
                           ),
                   ),
+                  if (_error != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                      child: Text(
+                        _error!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.error,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                     child: SizedBox(

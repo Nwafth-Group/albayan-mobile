@@ -72,10 +72,27 @@ class _ProfileBodyState extends State<_ProfileBody> {
     _user = user;
     _firstName.text = user.firstName;
     _lastName.text = user.lastName;
-    _phone.text = user.mobileNumber ?? '';
     _email.text = user.email ?? '';
     _country = user.country ?? _country;
+    _phone.text = _localNumber(user.mobileNumber);
   }
+
+  /// The field shows only the local part after the [_phoneCode] prefix, even
+  /// if the stored number includes the country code.
+  String _localNumber(String? stored) {
+    final number = (stored ?? '').trim();
+    final code = _phoneCode;
+    return number.startsWith(code) ? number.substring(code.length) : number;
+  }
+
+  /// `POST /reader/profile` takes the local number plus `country_id` and
+  /// rejects `+966…` ("invalid mobile number format"), so a country code the
+  /// user typed is stripped.
+  // TODO(api): login/register send `+<code><number>` while the profile
+  // stores the local part only, so a number added here can't be used to log
+  // in until the backend normalizes both to one format.
+  String _numberToSave() =>
+      _localNumber(_phone.text.trim().replaceAll(RegExp(r'[\s\-()]'), ''));
 
   @override
   void dispose() {
@@ -152,7 +169,7 @@ class _ProfileBodyState extends State<_ProfileBody> {
       firstName: firstName,
       lastName: lastName,
       email: email,
-      mobileNumber: _phone.text.trim(),
+      mobileNumber: _numberToSave(),
       countryId: _country?.id ?? _user?.countryId,
       image: _pickedImage,
     );
@@ -274,6 +291,7 @@ class _ProfileBodyState extends State<_ProfileBody> {
                 color: AppColors.textSecondary,
               ),
             ),
+            if (FeatureFlags.readingHoursEnabled) ...[
             const SizedBox(height: 14),
             Text(
               AppStrings.readingHours.tr(),
@@ -292,6 +310,7 @@ class _ProfileBodyState extends State<_ProfileBody> {
               onMinutes: (v) => setState(() => _minutes = v),
               onAmPm: (v) => setState(() => _isAm = v),
             ),
+            ],
           ],
         ),
         bottomNavigationBar: BlocBuilder<AuthCubit, AuthState>(

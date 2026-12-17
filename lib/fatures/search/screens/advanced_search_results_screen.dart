@@ -128,6 +128,9 @@ class _AdvancedSearchResultsScreenState
               ),
               child: TabBar(
                 controller: _tabController,
+                // Counts like "Articles (180)" don't fit three equal tabs.
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
                 indicatorSize: TabBarIndicatorSize.label,
                 indicatorColor: AppColors.primary,
                 indicatorWeight: 3,

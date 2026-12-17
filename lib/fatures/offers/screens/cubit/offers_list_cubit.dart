@@ -11,10 +11,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../issues/data/models/pagination_meta.dart';
 import '../../data/datasource/offers_remote_data_source.dart';
 import '../../data/models/offer_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'offers_list_state.dart';
 
-class OffersListCubit extends Cubit<OffersListState> {
+class OffersListCubit extends Cubit<OffersListState>
+    with SafeEmitMixin<OffersListState> {
   final OffersRemoteDataSource dataSource;
 
   OffersListCubit(this.dataSource) : super(const OffersListState());

@@ -16,7 +16,11 @@ import 'author_promo_card.dart';
 class AboutBookTab extends StatelessWidget {
   final BookDetailModel book;
 
-  const AboutBookTab({super.key, required this.book});
+  /// "Buy Now" on the author promo (adds the book to the cart); null hides
+  /// the button (free or already owned books).
+  final VoidCallback? onBuyNow;
+
+  const AboutBookTab({super.key, required this.book, this.onBuyNow});
 
   @override
   Widget build(BuildContext context) {
@@ -112,9 +116,7 @@ class AboutBookTab extends StatelessWidget {
           AuthorPromoCard(
             bookCover: book.image,
             authorImage: author.image,
-            onBuyNow: () {
-              // TODO: wire to purchase flow.
-            },
+            onBuyNow: onBuyNow,
           ),
           const SizedBox(height: AppDimensions.paddingLarge),
         ],

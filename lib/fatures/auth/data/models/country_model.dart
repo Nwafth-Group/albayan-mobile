@@ -24,13 +24,15 @@ class CountryModel {
 
   factory CountryModel.fromJson(Map<String, dynamic> json) {
     return CountryModel(
-      id:             json['id']              as String,
-      nameAr:         json['name_ar']         as String,
-      nameEn:         json['name_en']         as String,
-      nationalityAr:  json['nationality_ar']  as String,
-      nationalityEn:  json['nationality_en']  as String,
-      phoneCode:      json['phone_code']      as String,
-      image:          json['image']           as String,
+      // The profile's `country` has no nationality fields, so nothing here
+      // may be required beyond what every endpoint sends.
+      id:             json['id']?.toString() ?? '',
+      nameAr:         json['name_ar']?.toString() ?? '',
+      nameEn:         json['name_en']?.toString() ?? '',
+      nationalityAr:  json['nationality_ar']?.toString() ?? '',
+      nationalityEn:  json['nationality_en']?.toString() ?? '',
+      phoneCode:      json['phone_code']?.toString() ?? '',
+      image:          json['image']?.toString() ?? '',
     );
   }
 

@@ -8,12 +8,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../issues/data/models/pagination_meta.dart';
 import '../../data/datasource/library_remote_data_source.dart';
 import '../../data/models/personal_category_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'library_item_picker_state.dart';
 
 /// Backs the "Choose from Your Library" sheet: pages through the reader's
 /// owned books / issues / articles (by [type]) and tracks the selection.
-class LibraryItemPickerCubit extends Cubit<LibraryItemPickerState> {
+class LibraryItemPickerCubit extends Cubit<LibraryItemPickerState>
+    with SafeEmitMixin<LibraryItemPickerState> {
   final LibraryRemoteDataSource dataSource;
   final PersonalCategoryType type;
 

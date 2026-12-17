@@ -137,8 +137,7 @@
   "selectLanguageTitle": "اختر اللغة",
   "selectLanguageSubtitle": "اختر لغتك المفضلة أدناه، سيساعدنا ذلك على خدمتك بشكل أفضل.",
   "searchLanguage": "بحث",
-  "btnContinue": "متابعة",
-  "issues_title": "الأعداد ، {year}",
+  "issues_title": "أعداد {year}",
   "search_hint": "بحث",
   "filter_by": "تصفية حسب:",
   "date": "التاريخ",
@@ -205,7 +204,7 @@
   "no_authors": "لا يوجد كتّاب متاحون",
   "author_type_writer": "كاتب",
   "author_type_author": "مؤلف",
-  "books_count_label": "{count} كتاب",
+  "books_count_label": "الكتب: {count}",
   "nav_home": "الرئيسية",
   "nav_library": "مكتبتي",
   "nav_search": "بحث",
@@ -610,5 +609,8 @@
   "got_it": "حسناً",
   "cancel_auto_renew": "إلغاء التجديد التلقائي",
   "cancel_auto_renew_confirm": "سيبقى اشتراكك فعّالاً حتى تاريخ انتهائه ولن يتجدد بعد ذلك.",
-  "auto_renew_cancelled": "تم إلغاء التجديد التلقائي."
+  "auto_renew_cancelled": "تم إلغاء التجديد التلقائي.",
+  "mobile_app_payment_required": "يجب دفع الطلبات من التطبيق عبر App Store أو Google Play. يرجى تحديث التطبيق والمحاولة مرة أخرى.",
+  "login_to_add_to_cart": "سجّل الدخول لإضافة العناصر إلى سلتك.",
+  "login_to_use_library": "سجّل الدخول لحفظ العناصر في مكتبتك."
 }

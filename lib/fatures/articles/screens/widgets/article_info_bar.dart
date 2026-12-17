@@ -94,11 +94,15 @@ class ArticleInfoBar extends StatelessWidget {
               TextSpan(
                 children: [
                   TextSpan(
-                    text: article.price.toStringAsFixed(0),
+                    // The price actually charged (after discount); whole
+                    // amounts stay short, others keep their decimals.
+                    text: article.effectivePrice % 1 == 0
+                        ? article.effectivePrice.toStringAsFixed(0)
+                        : article.effectivePrice.toStringAsFixed(2),
                     style: _valueStyle,
                   ),
                   TextSpan(
-                    text: AppStrings.currencySar.tr(),
+                    text: ' ${AppStrings.currencySar.tr()}',
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,

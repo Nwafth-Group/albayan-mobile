@@ -71,12 +71,16 @@ class CornerArticleCard extends StatelessWidget {
                         Row(
                           children: [
                             Expanded(
+                              // Articles outside any issue come back as 0.
                               child: Text(
-                                AppStrings.issueLabel.tr(
-                                  namedArgs: {
-                                    'number': article.issueNumber.toString(),
-                                  },
-                                ),
+                                article.issueNumber > 0
+                                    ? AppStrings.issueLabel.tr(
+                                        namedArgs: {
+                                          'number':
+                                              article.issueNumber.toString(),
+                                        },
+                                      )
+                                    : '',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(

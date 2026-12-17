@@ -2,6 +2,7 @@
 // FILE: lib/fatures/issues/screens/issue_details_screen.dart
 // ============================================
 
+import 'package:albayan/fatures/articles/screens/article_screen.dart';
 import 'package:albayan/fatures/corners/screens/corner_screen.dart';
 import 'package:albayan/utils/app_navigator.dart';
 import 'package:albayan/widgets/index_article_tile.dart';
@@ -60,6 +61,7 @@ class _DetailsViewState extends State<_DetailsView>
   /// Free, bought or subscribed issue → add it to My Library (no checkout),
   /// then show its articles (the Issue Index tab).
   Future<void> _readFree(IssueDetailModel detail) async {
+    if (isAddingToLibrary) return;
     final added = await addFreeToLibrary(
       type: LibraryItemType.issue,
       id: detail.id,
@@ -67,7 +69,7 @@ class _DetailsViewState extends State<_DetailsView>
     );
     if (!mounted) return;
     if (added) context.read<IssueDetailsCubit>().markInLibrary();
-    setState(() => _tab = 1);
+    _openIssue(detail);
   }
 
   /// Header book icon on a readable issue → add to / remove from My Library.
@@ -82,9 +84,31 @@ class _DetailsViewState extends State<_DetailsView>
     }
   }
 
-  /// Owned issue → "Read Now": it's already in My Library, so just show its
-  /// articles (the Issue Index tab).
-  void _readOwned() => setState(() => _tab = 1);
+  /// "Read Now": issues have no file of their own, so reading starts at the
+  /// first article of the index (the reader moves on from there). The
+  /// Issue Index tab is shown too, for when the reader comes back.
+  void _openIssue(IssueDetailModel detail) {
+    setState(() => _tab = 1);
+    for (final item in detail.indexPreview) {
+      final articleId = item.article?.id;
+      if (articleId != null && articleId.isNotEmpty) {
+        AppNavigator.push(ArticleScreen(articleId: articleId));
+        return;
+      }
+    }
+    AppNavigator.showSnackBar(AppStrings.noArticles.tr());
+  }
+
+  /// An index row → that article (or its corner if the row has no article).
+  void _openIndexItem(IndexPreviewItem item) {
+    final articleId = item.article?.id;
+    final cornerId = item.corner?.id;
+    if (articleId != null && articleId.isNotEmpty) {
+      AppNavigator.push(ArticleScreen(articleId: articleId));
+    } else if (cornerId != null && cornerId.isNotEmpty) {
+      AppNavigator.push(CornerScreen(cornerId: cornerId));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -273,7 +297,7 @@ class _DetailsViewState extends State<_DetailsView>
     if (detail.indexPreview.isEmpty) {
       return Center(
         child: Text(
-          AppStrings.noResults.tr(),
+          AppStrings.noArticles.tr(),
           style: const TextStyle(color: AppColors.textLight),
         ),
       );
@@ -285,11 +309,7 @@ class _DetailsViewState extends State<_DetailsView>
           const SizedBox(height: AppDimensions.paddingMedium),
       itemBuilder: (_, i) => IndexArticleTile(
         item: detail.indexPreview[i],
-        onTap: () {
-          AppNavigator.push(
-            CornerScreen(cornerId: detail.indexPreview[i].corner!.id),
-          );
-        },
+        onTap: () => _openIndexItem(detail.indexPreview[i]),
       ),
     );
   }
@@ -302,14 +322,18 @@ class _DetailsViewState extends State<_DetailsView>
         width: double.infinity,
         child: CustomButton(
           text: AppStrings.readNow.tr(),
-          isLoading: detail.isFree && isAddingToLibrary,
-          onPressed: detail.isOwned ? _readOwned : () => _readFree(detail),
+          isLoading: isAddingToLibrary,
+          // Free/owned issues still need adding to My Library (the API
+          // reports free issues as owned without them being in it).
+          onPressed: detail.isInLibrary
+              ? () => _openIssue(detail)
+              : () => _readFree(detail),
         ),
       );
     }
 
     final cartText = '${AppStrings.addToCart.tr()} '
-        '${detail.price.toStringAsFixed(2)}${AppStrings.currencySar.tr()}';
+        '${detail.price.toStringAsFixed(2)} ${AppStrings.currencySar.tr()}';
 
     return Column(
       children: [
@@ -321,9 +345,7 @@ class _DetailsViewState extends State<_DetailsView>
                 text: AppStrings.read.tr(),
                 isOutlined: true,
                 textColor: AppColors.primary,
-                onPressed: () {
-                  // TODO: open reader
-                },
+                onPressed: () => _openIssue(detail),
               ),
             ),
             const SizedBox(width: AppDimensions.paddingSmall),
@@ -393,8 +415,22 @@ class _DetailsViewState extends State<_DetailsView>
         ? DateFormat('MMM d, yyyy', 'en').format(d.publishedAt!)
         : '';
     final isAr = context.locale.languageCode == 'ar';
-    final hMonth = isAr ? d.hMonthNameAr : d.hMonthNameEn;
+    final hMonth = isAr ? d.hMonthNameAr : _hijriMonthEn(d);
     final hijri = '$hMonth ${d.hYear} ${AppStrings.hijriSuffix.tr()}';
     return greg.isEmpty ? hijri : '$greg | $hijri';
+  }
+
+  static const _hijriMonthsEn = [
+    'Muharram', 'Safar', "Rabi' al-Awwal", "Rabi' al-Thani",
+    'Jumada al-Ula', 'Jumada al-Akhirah', 'Rajab', "Sha'ban",
+    'Ramadan', 'Shawwal', "Dhu al-Qi'dah", 'Dhu al-Hijjah',
+  ];
+
+  /// The API's English month name is a placeholder ("Hijri Month 2"), so
+  /// prefer the real name from the month number.
+  String _hijriMonthEn(IssueDetailModel d) {
+    final n = d.hMonthNumber;
+    if (n >= 1 && n <= 12) return _hijriMonthsEn[n - 1];
+    return d.hMonthNameEn;
   }
 }

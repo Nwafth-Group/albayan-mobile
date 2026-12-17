@@ -7,7 +7,13 @@ import 'package:equatable/equatable.dart';
 
 
 class IssuesFilter extends Equatable {
+  /// Gregorian year.
   final int? year;
+
+  /// Hijri year (archive rows). Sent as `h_year` instead of `year` — the API
+  /// ignores `h_year` when `year` is also sent — and [year], if set, then
+  /// narrows the results to that Gregorian year on the app side.
+  final int? hYear;
   final int? issueNumber;
   final DateTime? startDate;
   final DateTime? endDate;
@@ -15,6 +21,7 @@ class IssuesFilter extends Equatable {
 
   const IssuesFilter({
     this.year,
+    this.hYear,
     this.issueNumber,
     this.startDate,
     this.endDate,
@@ -28,6 +35,13 @@ class IssuesFilter extends Equatable {
   bool get hasActiveFilter =>
       issueNumber != null || hasDateFilter; // year is the page default
 
+  /// The year shown in the title: "2026", or "1447 / 2026" for an archive
+  /// (Hijri / Gregorian) year.
+  String get yearLabel {
+    final g = year ?? DateTime.now().year;
+    return hYear == null ? '$g' : '$hYear / $g';
+  }
+
   /// Merge-style copy (null keeps the existing value — can't clear).
   IssuesFilter copyWith({
     int? year,
@@ -38,6 +52,7 @@ class IssuesFilter extends Equatable {
   }) {
     return IssuesFilter(
       year: year ?? this.year,
+      hYear: hYear,
       issueNumber: issueNumber ?? this.issueNumber,
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
@@ -48,6 +63,7 @@ class IssuesFilter extends Equatable {
   /// Sets the issue number explicitly (pass null to clear). Keeps other filters.
   IssuesFilter setIssueNumber(int? number) => IssuesFilter(
     year: year,
+    hYear: hYear,
     issueNumber: number,
     startDate: startDate,
     endDate: endDate,
@@ -57,6 +73,7 @@ class IssuesFilter extends Equatable {
   /// Sets the date range explicitly (pass null to clear a bound). Keeps others.
   IssuesFilter setDates({DateTime? start, DateTime? end}) => IssuesFilter(
     year: year,
+    hYear: hYear,
     issueNumber: issueNumber,
     startDate: start,
     endDate: end,
@@ -72,7 +89,11 @@ class IssuesFilter extends Equatable {
       'page': page,
       'per_page': perPage,
     };
-    if (year != null) map['year'] = year;
+    if (hYear != null) {
+      map['h_year'] = hYear;
+    } else if (year != null) {
+      map['year'] = year;
+    }
     if (issueNumber != null) map['issue_number'] = issueNumber;
     if (startDate != null) map['start_date'] = _fmt(startDate!);
     if (endDate != null) map['end_date'] = _fmt(endDate!);
@@ -86,5 +107,6 @@ class IssuesFilter extends Equatable {
   }
 
   @override
-  List<Object?> get props => [year, issueNumber, startDate, endDate, perPage];
+  List<Object?> get props =>
+      [year, hYear, issueNumber, startDate, endDate, perPage];
 }

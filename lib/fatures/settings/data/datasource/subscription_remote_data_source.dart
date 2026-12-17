@@ -72,9 +72,14 @@ class SubscriptionRemoteDataSourceImpl implements SubscriptionRemoteDataSource {
       // Mobile apps get the plans sold through the stores.
       queryParameters: _isMobile ? const {'platform': 'mobile'} : null,
     );
+    // A bare list today; accept `{items: [...]}` too, like other lists.
     final data = response['data'];
-    if (data is! List) return const [];
-    return data
+    final items = data is List
+        ? data
+        : (data is Map ? data['items'] : null) is List
+        ? data['items'] as List
+        : const [];
+    return items
         .whereType<Map<String, dynamic>>()
         .map(
           (j) => SubscriptionPlanModel.fromJson(j, languageCode: languageCode),

@@ -15,6 +15,8 @@ import 'package:flutter/material.dart';
 
 import '../../../utils/api_client.dart';
 import '../../../utils/app_navigator.dart';
+import '../../../utils/auth_gate.dart';
+import '../../../utils/shared_pref_helper.dart';
 import '../../../utils/constants.dart';
 import '../data/datasource/library_remote_data_source.dart';
 import 'library_events.dart';
@@ -51,6 +53,9 @@ mixin AddToLibraryStateMixin<T extends StatefulWidget> on State<T> {
     final key = '${type.name}:$id';
     if (_sessionState[key] ?? alreadyInLibrary) return true;
     if (_addingToLibrary) return false;
+    // Guests have no library: they read the free item without it (the
+    // `/reader` call would 401 and reset the app to the login screen).
+    if (!SharedPrefHelper.isLoggedIn()) return false;
 
     setState(() => _addingToLibrary = true);
     try {
@@ -86,6 +91,7 @@ mixin AddToLibraryStateMixin<T extends StatefulWidget> on State<T> {
     required bool inLibrary,
   }) async {
     if (_addingToLibrary) return null;
+    if (!AuthGate.requireLogin(AppStrings.loginToUseLibrary)) return null;
     final key = '${type.name}:$id';
     final current = _sessionState[key] ?? inLibrary;
 

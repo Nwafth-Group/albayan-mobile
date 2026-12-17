@@ -7,10 +7,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/datasource/home_remote_data_source.dart';
 import '../../data/models/home_section_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'home_state.dart';
 
-class HomeCubit extends Cubit<HomeState> {
+class HomeCubit extends Cubit<HomeState>
+    with SafeEmitMixin<HomeState> {
   final HomeRemoteDataSource dataSource;
 
   HomeCubit(this.dataSource) : super(const HomeState());

@@ -41,6 +41,27 @@ class GooglePlayPurchaseService implements SubscriptionStore {
   /// Google Play subscriptions are only sold on Android.
   static bool get isSupported => !kIsWeb && Platform.isAndroid;
 
+  /// A Play Billing error as a [StorePurchaseException] whose reason picks a
+  /// translated message — never Play's raw code (e.g.
+  /// `BillingResponse.itemUnavailable`, which is what a build not installed
+  /// from a Play testing track gets).
+  static StorePurchaseException failureFromBillingError(IAPError? error) {
+    final code = '${error?.message} ${error?.code}';
+    if (code.contains('itemUnavailable')) {
+      return const StorePurchaseException(StorePurchaseFailure.productNotFound);
+    }
+    if (code.contains('userCanceled')) {
+      return const StorePurchaseException(StorePurchaseFailure.cancelled);
+    }
+    if (code.contains('billingUnavailable') ||
+        code.contains('serviceUnavailable') ||
+        code.contains('serviceDisconnected') ||
+        code.contains('featureNotSupported')) {
+      return const StorePurchaseException(StorePurchaseFailure.unavailable);
+    }
+    return const StorePurchaseException(StorePurchaseFailure.failed);
+  }
+
   final InAppPurchase _iap = InAppPurchase.instance;
   final SubscriptionRemoteDataSource _api = SubscriptionRemoteDataSourceImpl(
     ApiService(),
@@ -336,10 +357,7 @@ class GooglePlayPurchaseService implements SubscriptionStore {
           pending.completer.completeError(
             p.status == PurchaseStatus.canceled
                 ? const StorePurchaseException(StorePurchaseFailure.cancelled)
-                : StorePurchaseException(
-                    StorePurchaseFailure.failed,
-                    p.error?.message,
-                  ),
+                : failureFromBillingError(p.error),
           );
         }
         return;

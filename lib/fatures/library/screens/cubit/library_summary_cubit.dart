@@ -10,10 +10,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/datasource/library_remote_data_source.dart';
 import '../../utils/library_events.dart';
 import '../../data/models/library_summary_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'library_summary_state.dart';
 
-class LibrarySummaryCubit extends Cubit<LibrarySummaryState> {
+class LibrarySummaryCubit extends Cubit<LibrarySummaryState>
+    with SafeEmitMixin<LibrarySummaryState> {
   final LibraryRemoteDataSource dataSource;
 
   LibrarySummaryCubit(this.dataSource) : super(const LibrarySummaryState()) {

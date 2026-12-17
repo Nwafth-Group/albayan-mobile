@@ -1,4 +1,3 @@
-
 // ============================================
 // FILE: lib/fatures/authors/screens/author_screen.dart
 // ============================================
@@ -129,7 +128,9 @@ class _AuthorViewState extends State<_AuthorView>
               children: [
                 OverviewTab(
                   author: author,
-                  onReadNow: () => _tabController.animateTo(2),
+                  onReadNow: state.books.isEmpty
+                      ? null
+                      : () => _tabController.animateTo(2),
                   onShare: () => _shareAuthor(author),
                 ),
                 AuthorArticlesTab(
@@ -152,12 +153,9 @@ class _AuthorViewState extends State<_AuthorView>
                 BooksTab(
                   items: state.books,
                   loadingMore: state.booksStatus == ListStatus.loadingMore,
-                  onLoadMore: () =>
-                      context.read<AuthorCubit>().loadMoreBooks(),
+                  onLoadMore: () => context.read<AuthorCubit>().loadMoreBooks(),
                   onItemTap: (b) => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => BookScreen(bookId: b.id),
-                    ),
+                    MaterialPageRoute(builder: (_) => BookScreen(bookId: b.id)),
                   ),
                   onFavoriteTap: (b) =>
                       context.read<AuthorCubit>().toggleBookFavorite(b.id),
@@ -310,7 +308,9 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       alignment: Alignment.centerLeft,
-      padding: const EdgeInsets.symmetric(horizontal: AppDimensions.paddingSmall),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.paddingSmall,
+      ),
       child: tabBar,
     );
   }

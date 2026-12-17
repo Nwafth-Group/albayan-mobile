@@ -10,10 +10,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/datasource/publishers_remote_data_source.dart';
 import '../../data/models/publisher_detail_model.dart';
+import '../../../../utils/safe_emit.dart';
 
 part 'publisher_state.dart';
 
-class PublisherCubit extends Cubit<PublisherState> {
+class PublisherCubit extends Cubit<PublisherState>
+    with SafeEmitMixin<PublisherState> {
   final PublishersRemoteDataSource dataSource;
   final String publisherId;
 
