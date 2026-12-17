@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../../articles/screens/widgets/star_row.dart';
 import '../../../../utils/constants.dart';
+import '../../../../utils/image_decode.dart';
 import '../../data/models/library_article_model.dart';
 import 'library_delete_badge.dart';
 
@@ -40,7 +41,8 @@ class LibraryArticleCard extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
               child: SizedBox(
-                width: 64,
+                // Landscape like the article photos (~1.4:1).
+                width: 88,
                 height: 64,
                 child: _Cover(url: article.image),
               ),
@@ -119,6 +121,7 @@ class _Cover extends StatelessWidget {
     return Image.network(
       url!,
       fit: BoxFit.cover,
+      cacheWidth: decodeWidth(context, 88),
       errorBuilder: (_, __, ___) => _ph(),
     );
   }

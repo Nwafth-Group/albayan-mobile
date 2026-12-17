@@ -7,6 +7,7 @@ import 'package:albayan/fatures/issues/data/models/issue_detail_model.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../utils/constants.dart';
+import '../utils/image_decode.dart';
 
 class IndexArticleTile extends StatelessWidget {
   final IndexPreviewItem item;
@@ -35,7 +36,8 @@ class IndexArticleTile extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
               child: SizedBox(
-                width: 72,
+                // Landscape like the article photos (~1.4:1).
+                width: 100,
                 height: 72,
                 child: _ArticleImage(url: item.article?.image),
               ),
@@ -100,6 +102,7 @@ class _ArticleImage extends StatelessWidget {
     return Image.network(
       url!,
       fit: BoxFit.cover,
+      cacheWidth: decodeWidth(context, 100),
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;
         return Container(color: AppColors.surfaceVariant);

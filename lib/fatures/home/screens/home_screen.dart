@@ -20,6 +20,7 @@ import 'package:albayan/fatures/settings/screens/profile_screen.dart';
 import 'package:albayan/utils/api_client.dart';
 import 'package:albayan/utils/app_navigator.dart';
 import 'package:albayan/utils/constants.dart';
+import 'package:albayan/utils/image_decode.dart';
 import 'package:albayan/utils/shared_pref_helper.dart';
 import 'package:albayan/widgets/promo_banner.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -152,12 +153,18 @@ Widget _homeImage(
   if (path == null || path.isEmpty) return placeholder();
 
   if (path.startsWith('http')) {
-    return Image.network(
-      path,
-      width: width,
-      height: height,
-      fit: fit,
-      errorBuilder: (_, __, ___) => placeholder(),
+    // Decode at the drawn size when it's known (see image_decode.dart).
+    return Builder(
+      builder: (context) => Image.network(
+        path,
+        width: width,
+        height: height,
+        fit: fit,
+        cacheWidth: width != null && width.isFinite
+            ? decodeWidth(context, width)
+            : null,
+        errorBuilder: (_, __, ___) => placeholder(),
+      ),
     );
   }
 
@@ -314,7 +321,10 @@ class _HomeScreenState extends State<HomeScreen> with AddToCartStateMixin {
     return ArticleModel(
       id: a.id,
       image: a.image ?? '',
-      category: date,
+      // Top line: the issue (the date already shows at the bottom).
+      category: (a.issueNumber ?? 0) > 0
+          ? AppStrings.issueLabel.tr(namedArgs: {'number': '${a.issueNumber}'})
+          : '',
       title: a.title,
       author: a.author ?? '',
       price: _priceLabel(
@@ -1026,16 +1036,18 @@ class _ArticleRow extends StatelessWidget {
             // Image
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
+              // Landscape like the article photos (~1.4:1), which carry
+              // their title on the image.
               child: SizedBox(
-                width: 96,
-                height: 110,
+                width: 132,
+                height: 96,
                 child: Stack(
                   children: [
                     Positioned.fill(
                       child: _homeImage(
                         article.image,
-                        width: 96,
-                        height: 110,
+                        width: 132,
+                        height: 96,
                         fit: BoxFit.cover,
                         fallbackIcon: Icons.image_outlined,
                       ),
@@ -1056,16 +1068,18 @@ class _ArticleRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    article.category,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
+                  if (article.category.isNotEmpty) ...[
+                    Text(
+                      article.category,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
+                    const SizedBox(height: 2),
+                  ],
                   Text(
                     article.title,
                     style: const TextStyle(

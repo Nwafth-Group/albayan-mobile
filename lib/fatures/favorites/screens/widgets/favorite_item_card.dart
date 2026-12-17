@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../utils/constants.dart';
+import '../../../../utils/image_decode.dart';
 import '../../data/models/favorite_item_model.dart';
 
 /// One favorite (book, issue or article) — styled like the app's article
@@ -42,6 +43,8 @@ class FavoriteItemCard extends StatelessWidget {
       : value.toStringAsFixed(2);
 
   @override
+  bool get _isArticle => item.type == FavoriteType.article;
+
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -73,10 +76,16 @@ class FavoriteItemCard extends StatelessWidget {
                   ClipRRect(
                     borderRadius:
                         BorderRadius.circular(AppDimensions.radiusMedium),
+                    // Issue/book covers are portrait; article photos are
+                    // landscape (~1.4:1) and lose half their width in a
+                    // portrait box.
                     child: SizedBox(
-                      width: 96,
-                      height: 128,
-                      child: _Cover(url: item.image),
+                      width: _isArticle ? 132 : 96,
+                      height: _isArticle ? 96 : 128,
+                      child: _Cover(
+                        url: item.image,
+                        width: _isArticle ? 132 : 96,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -249,7 +258,8 @@ class _StarRating extends StatelessWidget {
 
 class _Cover extends StatelessWidget {
   final String? url;
-  const _Cover({this.url});
+  final double width;
+  const _Cover({this.url, required this.width});
 
   @override
   Widget build(BuildContext context) {
@@ -267,6 +277,7 @@ class _Cover extends StatelessWidget {
     return Image.network(
       url!,
       fit: BoxFit.cover,
+      cacheWidth: decodeWidth(context, width),
       loadingBuilder: (_, child, progress) =>
           progress == null ? child : placeholder,
       errorBuilder: (_, __, ___) => placeholder,

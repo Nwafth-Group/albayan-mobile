@@ -23,7 +23,7 @@ class CornerModel {
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
       image: json['image']?.toString(),
-      header: json['header']?.toString(),
+      header: _textOrNull(json['header']),
       articlesCount: _toInt(json['articles_count']),
     );
   }
@@ -42,5 +42,14 @@ class CornerModel {
       header: header,
       articlesCount: articlesCount ?? this.articlesCount,
     );
+  }
+
+  /// `header` is meant as a subtitle, but for most corners the API sends the
+  /// old website's banner image URL there — never show a URL as text.
+  static String? _textOrNull(dynamic v) {
+    final t = v?.toString().trim();
+    if (t == null || t.isEmpty) return null;
+    if (t.startsWith('http://') || t.startsWith('https://')) return null;
+    return t;
   }
 }

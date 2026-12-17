@@ -7,9 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../utils/constants.dart';
+import '../../../../utils/image_decode.dart';
 import '../../data/models/corner_article_model.dart';
 
 class CornerArticleCard extends StatelessWidget {
+  static const double _thumbWidth = 132;
+
   final CornerArticleModel article;
   final VoidCallback? onTap;
   final VoidCallback? onFavoriteTap;
@@ -56,9 +59,11 @@ class CornerArticleCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(
                       AppDimensions.radiusMedium,
                     ),
+                    // Article photos are landscape (~1.4:1) with the title
+                    // printed on them; a portrait box cut half of it off.
                     child: SizedBox(
-                      width: 96,
-                      height: 128,
+                      width: _thumbWidth,
+                      height: 96,
                       child: _CoverImage(url: article.image),
                     ),
                   ),
@@ -263,6 +268,7 @@ class _CoverImage extends StatelessWidget {
     return Image.network(
       url!,
       fit: BoxFit.cover,
+      cacheWidth: decodeWidth(context, CornerArticleCard._thumbWidth),
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;
         return Container(

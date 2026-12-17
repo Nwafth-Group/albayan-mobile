@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import 'package:albayan/fatures/corners/data/models/corner_article_model.dart';
 import '../../../../utils/constants.dart';
+import '../../../../utils/image_decode.dart';
 import 'star_row.dart';
 
 class SimilarArticleCard extends StatelessWidget {
@@ -39,7 +40,8 @@ class SimilarArticleCard extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
               child: SizedBox(
-                width: 64,
+                // Landscape like the article photos (~1.4:1).
+                width: 88,
                 height: 64,
                 child: Stack(
                   children: [
@@ -146,6 +148,7 @@ class _Cover extends StatelessWidget {
     return Image.network(
       url!,
       fit: BoxFit.cover,
+      cacheWidth: decodeWidth(context, 88),
       errorBuilder: (_, __, ___) => _ph(),
     );
   }
