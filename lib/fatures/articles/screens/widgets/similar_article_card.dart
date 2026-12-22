@@ -3,11 +3,12 @@
 // ============================================
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import 'package:albayan/fatures/corners/data/models/corner_article_model.dart';
 import '../../../../utils/constants.dart';
 import '../../../../utils/image_decode.dart';
+import 'package:albayan/utils/helpers.dart';
+import 'package:albayan/widgets/logo_placeholder.dart';
 import 'star_row.dart';
 
 class SimilarArticleCard extends StatelessWidget {
@@ -91,9 +92,7 @@ class SimilarArticleCard extends StatelessWidget {
                       const Spacer(),
                       if (article.publishedAt != null)
                         Text(
-                          DateFormat(
-                            'MMM d, yyyy',
-                          ).format(article.publishedAt!),
+                          Helpers.formatDisplayDate(article.publishedAt!),
                           style: const TextStyle(
                             fontSize: AppDimensions.fontSizeSmall,
                             color: AppColors.textLight,
@@ -153,12 +152,5 @@ class _Cover extends StatelessWidget {
     );
   }
 
-  Widget _ph() => Container(
-    color: AppColors.surfaceVariant,
-    child: const Icon(
-      Icons.menu_book_outlined,
-      color: AppColors.textLight,
-      size: 24,
-    ),
-  );
+  Widget _ph() => const LogoPlaceholder();
 }

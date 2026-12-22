@@ -4,9 +4,10 @@
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../utils/constants.dart';
+import 'package:albayan/utils/helpers.dart';
+import 'package:albayan/widgets/logo_placeholder.dart';
 import '../fatures/issues/data/models/issue_model.dart';
 
 class IssueCard extends StatelessWidget {
@@ -23,7 +24,7 @@ class IssueCard extends StatelessWidget {
 
   String get _dateText {
     if (issue.publishedAt == null) return '';
-    return DateFormat('MMM d, yyyy', 'en').format(issue.publishedAt!);
+    return Helpers.formatDisplayDate(issue.publishedAt!);
   }
 
   String get _priceText => issue.effectivePrice.toStringAsFixed(2);
@@ -190,13 +191,5 @@ class _CoverImage extends StatelessWidget {
     );
   }
 
-  Widget _placeholder() {
-    return Container(
-      color: AppColors.surfaceVariant,
-      child: const Center(
-        child: Icon(Icons.menu_book_outlined,
-            color: AppColors.textLight, size: 36),
-      ),
-    );
-  }
+  Widget _placeholder() => const LogoPlaceholder();
 }

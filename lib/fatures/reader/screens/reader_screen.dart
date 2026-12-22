@@ -34,6 +34,7 @@ import '../data/datasource/reader_remote_datasource.dart';
 import '../data/models/reader_models.dart';
 import '../data/reader_local_storage.dart';
 import '../data/reader_page_tools.dart';
+import 'package:albayan/utils/helpers.dart';
 import 'cubit/reader_cubit.dart';
 
 /// Text highlight color — Albayan's terracotta accent.
@@ -1026,7 +1027,7 @@ class _ReaderViewState extends State<_ReaderView> {
                 icon: Icons.bookmark_rounded,
                 title: AppStrings.readerPage
                     .tr(namedArgs: {'page': '${b.page}'}),
-                subtitle: DateFormat('MMM d, yyyy').format(b.createdAt),
+                subtitle: Helpers.formatDisplayDate(b.createdAt),
                 onTap: () {
                   Navigator.of(context).pop();
                   _pdf.jumpToPage(b.page);

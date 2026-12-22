@@ -25,12 +25,13 @@ import 'package:albayan/utils/shared_pref_helper.dart';
 import 'package:albayan/widgets/promo_banner.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../cart/data/models/cart_item_model.dart';
 import '../../cart/utils/add_to_cart_mixin.dart';
 import '../data/datasource/home_remote_data_source.dart';
 import '../data/models/home_section_model.dart';
+import 'package:albayan/utils/helpers.dart';
+import 'package:albayan/widgets/logo_placeholder.dart';
 import 'cubit/home_cubit.dart';
 
 // ============================================
@@ -124,7 +125,7 @@ class NewsModel {
 
 String _formatDate(DateTime? date) {
   if (date == null) return '';
-  return DateFormat('MMM d, yyyy').format(date);
+  return Helpers.formatDisplayDate(date);
 }
 
 String _priceLabel(num price, {required bool isFree, bool isOwned = false}) {
@@ -142,13 +143,17 @@ Widget _homeImage(
   double? height,
   BoxFit fit = BoxFit.cover,
   IconData fallbackIcon = Icons.image_outlined,
+  // Content covers (issues/books/articles) fall back to the Al-Bayan logo.
+  bool logoFallback = false,
 }) {
-  Widget placeholder() => Container(
-    width: width,
-    height: height,
-    color: AppColors.surfaceVariant,
-    child: Icon(fallbackIcon, color: AppColors.textLight, size: 28),
-  );
+  Widget placeholder() => logoFallback
+      ? SizedBox(width: width, height: height, child: const LogoPlaceholder())
+      : Container(
+          width: width,
+          height: height,
+          color: AppColors.surfaceVariant,
+          child: Icon(fallbackIcon, color: AppColors.textLight, size: 28),
+        );
 
   if (path == null || path.isEmpty) return placeholder();
 
@@ -976,6 +981,7 @@ class _IssueCard extends StatelessWidget {
                         height: 200,
                         fit: BoxFit.cover,
                         fallbackIcon: Icons.book_outlined,
+                        logoFallback: true,
                       ),
                     ),
                     if (item.isPurchasable)
@@ -1050,6 +1056,7 @@ class _ArticleRow extends StatelessWidget {
                         height: 96,
                         fit: BoxFit.cover,
                         fallbackIcon: Icons.image_outlined,
+                        logoFallback: true,
                       ),
                     ),
                     if (article.isPurchasable)
@@ -1218,6 +1225,7 @@ class _BookCard extends StatelessWidget {
                         height: 200,
                         fit: BoxFit.cover,
                         fallbackIcon: Icons.book_outlined,
+                        logoFallback: true,
                       ),
                     ),
                     if (book.isPurchasable)
@@ -1370,6 +1378,7 @@ class _RecommendationCard extends StatelessWidget {
                         height: 200,
                         fit: BoxFit.cover,
                         fallbackIcon: Icons.book_outlined,
+                        logoFallback: true,
                       ),
                     ),
                     if (book.isPurchasable)

@@ -126,12 +126,25 @@ class _AdvancedSearchViewState extends State<_AdvancedSearchView> {
 
   Future<void> _pickDate({required bool isFrom}) async {
     final now = DateTime.now();
-    final initial = (isFrom ? _fromDate : _toDate) ?? now;
+    // Keep the range valid: "From" can't be after "To" and vice versa, so
+    // the other date never has to be overwritten.
+    var first = DateTime(2000);
+    var last = DateTime(now.year + 5);
+    if (isFrom && _toDate != null) last = _toDate!;
+    if (!isFrom && _fromDate != null) first = _fromDate!;
+    // A range saved before this check existed could be inverted.
+    if (first.isAfter(last)) {
+      first = DateTime(2000);
+      last = DateTime(now.year + 5);
+    }
+    var initial = (isFrom ? _fromDate : _toDate) ?? now;
+    if (initial.isBefore(first)) initial = first;
+    if (initial.isAfter(last)) initial = last;
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(now.year + 5),
+      firstDate: first,
+      lastDate: last,
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
           colorScheme: const ColorScheme.light(primary: AppColors.primary),

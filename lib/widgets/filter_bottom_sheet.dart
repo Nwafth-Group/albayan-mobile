@@ -61,12 +61,25 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
 
   Future<void> _pickDate({required bool isFrom}) async {
     final now = DateTime.now();
-    final initial = (isFrom ? _from : _to) ?? now;
+    // Keep the range valid: "From" can't be after "To" and vice versa, so
+    // the other date never has to be overwritten.
+    var first = DateTime(2000);
+    var last = DateTime(now.year + 5);
+    if (isFrom && _to != null) last = _to!;
+    if (!isFrom && _from != null) first = _from!;
+    // A range saved before this check existed could be inverted.
+    if (first.isAfter(last)) {
+      first = DateTime(2000);
+      last = DateTime(now.year + 5);
+    }
+    var initial = (isFrom ? _from : _to) ?? now;
+    if (initial.isBefore(first)) initial = first;
+    if (initial.isAfter(last)) initial = last;
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(now.year + 5),
+      firstDate: first,
+      lastDate: last,
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
           colorScheme: const ColorScheme.light(primary: AppColors.primary),
@@ -78,10 +91,8 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
     setState(() {
       if (isFrom) {
         _from = picked;
-        if (_to != null && _to!.isBefore(picked)) _to = picked;
       } else {
         _to = picked;
-        if (_from != null && _from!.isAfter(picked)) _from = picked;
       }
     });
   }

@@ -11,6 +11,7 @@ import 'package:albayan/utils/shared_pref_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'firebase_options.dart';
@@ -18,6 +19,8 @@ import 'firebase_options.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
+  // Locale date symbols (month names) for Helpers.formatDisplayDate.
+  await initializeDateFormatting();
 
   // ── Initialize SharedPreferences before runApp ────────────────
   final prefs = await SharedPreferences.getInstance();

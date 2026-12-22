@@ -20,6 +20,7 @@ import '../data/models/offer_model.dart';
 import 'cubit/offer_details_cubit.dart';
 import 'widgets/offer_content_status.dart';
 import 'widgets/offer_countdown_banner.dart';
+import 'package:albayan/widgets/logo_placeholder.dart';
 import 'widgets/offer_format.dart';
 
 /// Shared offer landing page for [OfferType.book] and [OfferType.article]
@@ -291,9 +292,5 @@ class _Cover extends StatelessWidget {
     return Image.network(url!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _ph());
   }
 
-  Widget _ph() => Container(
-        color: AppColors.surfaceVariant,
-        child: const Icon(Icons.menu_book_outlined,
-            color: AppColors.textLight, size: 32),
-      );
+  Widget _ph() => const LogoPlaceholder();
 }

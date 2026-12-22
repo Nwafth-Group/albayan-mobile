@@ -9,7 +9,6 @@ import 'package:albayan/widgets/index_article_tile.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
 import '../../../utils/api_client.dart';
 import '../../../utils/constants.dart';
@@ -28,6 +27,7 @@ import '../../library/utils/add_to_library_mixin.dart';
 import '../../settings/screens/subscriptions_screen.dart';
 import '../data/datasource/issues_remote_data_source.dart';
 import '../data/models/issue_detail_model.dart';
+import 'package:albayan/utils/helpers.dart';
 import 'cubit/issue_details_cubit.dart';
 
 class IssueDetailsScreen extends StatelessWidget {
@@ -412,7 +412,7 @@ class _DetailsViewState extends State<_DetailsView>
 
   String _headerDate(BuildContext context, IssueDetailModel d) {
     final greg = d.publishedAt != null
-        ? DateFormat('MMM d, yyyy', 'en').format(d.publishedAt!)
+        ? Helpers.formatDisplayDate(d.publishedAt!)
         : '';
     final isAr = context.locale.languageCode == 'ar';
     final hMonth = isAr ? d.hMonthNameAr : _hijriMonthEn(d);

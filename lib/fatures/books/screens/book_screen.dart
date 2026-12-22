@@ -27,6 +27,7 @@ import 'cubit/book_cubit.dart';
 import 'widgets/about_book_tab.dart';
 import 'widgets/book_info_bar.dart';
 import 'widgets/related_tab.dart';
+import 'package:albayan/widgets/logo_placeholder.dart';
 import 'widgets/reviews_tab.dart';
 
 class BookScreen extends StatelessWidget {
@@ -269,10 +270,10 @@ class _BookViewState extends State<_BookView>
                             ? Image.network(
                                 book.image!,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const ColoredBox(
-                                    color: AppColors.surfaceVariant),
+                                errorBuilder: (_, __, ___) =>
+                                  const LogoPlaceholder(),
                               )
-                            : const ColoredBox(color: AppColors.surfaceVariant),
+                            : const LogoPlaceholder(),
                       ),
                     ),
                     const SizedBox(height: AppDimensions.paddingMedium),

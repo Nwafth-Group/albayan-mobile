@@ -7,6 +7,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../utils/constants.dart';
+import 'package:albayan/widgets/logo_placeholder.dart';
 import '../../../authors/data/models/book_model.dart';
 
 /// 2-column grid card for the books list / related books screens.
@@ -195,13 +196,5 @@ class _Cover extends StatelessWidget {
     );
   }
 
-  Widget _placeholder() {
-    return Container(
-      color: AppColors.surfaceVariant,
-      child: const Center(
-        child: Icon(Icons.menu_book_outlined,
-            color: AppColors.textLight, size: 32),
-      ),
-    );
-  }
+  Widget _placeholder() => const LogoPlaceholder();
 }

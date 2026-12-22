@@ -32,6 +32,8 @@ import '../../issues/screens/issue_details_screen.dart';
 import '../data/datasource/search_remote_data_source.dart';
 import '../data/models/advanced_search_filter.dart';
 import '../data/models/search_result_item_model.dart';
+import 'package:albayan/utils/helpers.dart';
+import 'package:albayan/widgets/logo_placeholder.dart';
 import 'cubit/search_results_cubit.dart';
 
 class AdvancedSearchResultsScreen extends StatefulWidget {
@@ -414,7 +416,7 @@ class _IssueResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final date = item.publishedAt == null
         ? ''
-        : DateFormat('MMM d, yyyy', 'en').format(item.publishedAt!);
+        : Helpers.formatDisplayDate(item.publishedAt!);
     final isFree = item.isFree || item.effectivePrice <= 0;
 
     return InkWell(
@@ -542,13 +544,5 @@ class _Cover extends StatelessWidget {
     );
   }
 
-  Widget _placeholder() {
-    return Container(
-      color: AppColors.surfaceVariant,
-      child: const Center(
-        child: Icon(Icons.menu_book_outlined,
-            color: AppColors.textLight, size: 32),
-      ),
-    );
-  }
+  Widget _placeholder() => const LogoPlaceholder();
 }

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../utils/constants.dart';
 import '../../../../widgets/progress_bar.dart';
+import 'package:albayan/widgets/logo_placeholder.dart';
 import '../../data/models/library_book_model.dart';
 
 class LibraryBookCard extends StatelessWidget {
@@ -90,16 +91,5 @@ class _Cover extends StatelessWidget {
     );
   }
 
-  Widget _placeholder() {
-    return Container(
-      color: AppColors.surfaceVariant,
-      child: const Center(
-        child: Icon(
-          Icons.menu_book_outlined,
-          color: AppColors.textLight,
-          size: 32,
-        ),
-      ),
-    );
-  }
+  Widget _placeholder() => const LogoPlaceholder();
 }

@@ -5,10 +5,11 @@
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../utils/constants.dart';
 import '../../../../utils/image_decode.dart';
+import 'package:albayan/utils/helpers.dart';
+import 'package:albayan/widgets/logo_placeholder.dart';
 import '../../data/models/favorite_item_model.dart';
 
 /// One favorite (book, issue or article) — styled like the app's article
@@ -212,8 +213,7 @@ class FavoriteItemCard extends StatelessWidget {
                           Align(
                             alignment: AlignmentDirectional.centerEnd,
                             child: Text(
-                              DateFormat('MMM d, yyyy')
-                                  .format(item.publishedAt!),
+                              Helpers.formatDisplayDate(item.publishedAt!),
                               style: const TextStyle(
                                 fontSize: AppDimensions.fontSizeSmall,
                                 color: AppColors.textSecondary,
@@ -263,16 +263,7 @@ class _Cover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final placeholder = Container(
-      color: AppColors.surfaceVariant,
-      child: const Center(
-        child: Icon(
-          Icons.menu_book_outlined,
-          color: AppColors.textLight,
-          size: 32,
-        ),
-      ),
-    );
+    const placeholder = LogoPlaceholder();
     if (url == null || url!.isEmpty) return placeholder;
     return Image.network(
       url!,

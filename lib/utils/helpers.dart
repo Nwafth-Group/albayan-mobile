@@ -8,6 +8,30 @@ import 'dart:math' show cos, sqrt, asin;
 import 'constants.dart';
 
 class Helpers {
+  /// Display date in the current app language, e.g. "Nov 24, 2014" (en) /
+  /// "24 نوفمبر 2014" (ar). Keeps Western digits to match the rest of the UI.
+  static String formatDisplayDate(DateTime date) {
+    final locale = DateFormat.localeExists(lang) ? lang : 'en';
+    return (DateFormat.yMMMd(locale)..useNativeDigits = false).format(date);
+  }
+
+  static const _languageNames = {
+    'ar': {'ar': 'العربية', 'en': 'الإنجليزية', 'fr': 'الفرنسية'},
+    'en': {'ar': 'Arabic', 'en': 'English', 'fr': 'French'},
+  };
+
+  /// Full name of a content language code in the current app language,
+  /// e.g. 'ar' → "Arabic" (en UI) / "العربية" (ar UI).
+  static String languageName(String code) {
+    final c = code.toLowerCase();
+    final names = _languageNames[lang] ?? _languageNames['en']!;
+    return names[c] ?? _languageNames['en']![c] ?? code.toUpperCase();
+  }
+
+  /// "Arabic, English" style label from ['ar', 'en'].
+  static String languagesLabel(List<String> codes) =>
+      codes.isEmpty ? '-' : codes.map(languageName).join(lang == 'ar' ? '، ' : ', ');
+
   // Format date to Arabic
   static String formatDate(DateTime date) {
     return DateFormat('yyyy/MM/dd', 'en').format(date);

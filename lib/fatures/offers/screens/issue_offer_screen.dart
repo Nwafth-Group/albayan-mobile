@@ -6,7 +6,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
 import '../../../utils/constants.dart';
 import '../../../widgets/custom_app_bar.dart';
@@ -17,6 +16,7 @@ import '../data/models/offer_model.dart';
 import 'cubit/offer_details_cubit.dart';
 import 'widgets/offer_content_status.dart';
 import 'widgets/offer_countdown_banner.dart';
+import 'package:albayan/utils/helpers.dart';
 import 'widgets/offer_format.dart';
 
 class IssueOfferScreen extends StatelessWidget {
@@ -130,8 +130,7 @@ class _IssueOfferViewState extends State<_IssueOfferView>
                             if (content.publishedAt != null) ...[
                               const SizedBox(height: 6),
                               Text(
-                                DateFormat('MMM d, yyyy')
-                                    .format(content.publishedAt!),
+                                Helpers.formatDisplayDate(content.publishedAt!),
                                 style: const TextStyle(
                                   fontSize: AppDimensions.fontSizeSmall,
                                   color: AppColors.textLight,

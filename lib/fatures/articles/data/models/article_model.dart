@@ -3,6 +3,7 @@
 // ============================================
 
 import 'author_model.dart';
+import 'package:albayan/utils/helpers.dart';
 import 'keyword_model.dart';
 
 /// Lightweight reference to the corner an article belongs to.
@@ -90,14 +91,8 @@ class ArticleModel {
 
   bool get isFree => freeFlag || effectivePrice <= 0;
 
-  /// "Eng, Arb" style label from ['en','ar'].
-  String get languageLabel {
-    const map = {'en': 'Eng', 'ar': 'Arb', 'fr': 'Fr'};
-    if (languageOptions.isEmpty) return '-';
-    return languageOptions
-        .map((c) => map[c.toLowerCase()] ?? c.toUpperCase())
-        .join(', ');
-  }
+  /// "Arabic, English" label in the app language.
+  String get languageLabel => Helpers.languagesLabel(languageOptions);
 
   factory ArticleModel.fromJson(Map<String, dynamic> json) {
     final rawKeywords = json['keywords'];

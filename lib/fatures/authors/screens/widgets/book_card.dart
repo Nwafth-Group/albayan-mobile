@@ -7,6 +7,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../utils/constants.dart';
+import 'package:albayan/widgets/logo_placeholder.dart';
 import '../../data/models/book_model.dart';
 
 class BookCard extends StatelessWidget {
@@ -211,9 +212,5 @@ class _Cover extends StatelessWidget {
         errorBuilder: (_, __, ___) => _ph());
   }
 
-  Widget _ph() => Container(
-    color: AppColors.surfaceVariant,
-    child: const Icon(Icons.menu_book_outlined,
-        color: AppColors.textLight, size: 28),
-  );
+  Widget _ph() => const LogoPlaceholder();
 }

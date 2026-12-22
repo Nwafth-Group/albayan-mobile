@@ -4,10 +4,11 @@
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../utils/constants.dart';
 import '../../../../utils/image_decode.dart';
+import 'package:albayan/utils/helpers.dart';
+import 'package:albayan/widgets/logo_placeholder.dart';
 import '../../data/models/corner_article_model.dart';
 
 class CornerArticleCard extends StatelessWidget {
@@ -187,9 +188,7 @@ class CornerArticleCard extends StatelessWidget {
                           Align(
                             alignment: AlignmentDirectional.centerEnd,
                             child: Text(
-                              DateFormat(
-                                'MMM d, yyyy',
-                              ).format(article.publishedAt!),
+                              Helpers.formatDisplayDate(article.publishedAt!),
                               style: const TextStyle(
                                 fontSize: AppDimensions.fontSizeSmall,
                                 color: AppColors.textSecondary,
@@ -289,16 +288,5 @@ class _CoverImage extends StatelessWidget {
     );
   }
 
-  Widget _placeholder() {
-    return Container(
-      color: AppColors.surfaceVariant,
-      child: const Center(
-        child: Icon(
-          Icons.menu_book_outlined,
-          color: AppColors.textLight,
-          size: 32,
-        ),
-      ),
-    );
-  }
+  Widget _placeholder() => const LogoPlaceholder();
 }

@@ -6,10 +6,11 @@
 // a delete badge, title, and the saved date.
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../utils/constants.dart';
 import '../../data/models/library_issue_model.dart';
+import 'package:albayan/utils/helpers.dart';
+import 'package:albayan/widgets/logo_placeholder.dart';
 import 'library_delete_badge.dart';
 
 class LibraryIssueCard extends StatelessWidget {
@@ -67,7 +68,7 @@ class LibraryIssueCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            DateFormat('MMM d, yyyy').format(issue.date),
+            Helpers.formatDisplayDate(issue.date),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
@@ -95,16 +96,5 @@ class _Cover extends StatelessWidget {
     );
   }
 
-  Widget _placeholder() {
-    return Container(
-      color: AppColors.surfaceVariant,
-      child: const Center(
-        child: Icon(
-          Icons.menu_book_outlined,
-          color: AppColors.textLight,
-          size: 32,
-        ),
-      ),
-    );
-  }
+  Widget _placeholder() => const LogoPlaceholder();
 }

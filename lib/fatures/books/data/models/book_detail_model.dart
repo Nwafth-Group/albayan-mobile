@@ -8,6 +8,7 @@ import 'package:albayan/fatures/articles/data/models/keyword_model.dart';
 import 'package:albayan/fatures/authors/data/models/country_model.dart';
 
 import 'publisher_model.dart';
+import 'package:albayan/utils/helpers.dart';
 
 /// The language-specific "version" a book was requested/opened in.
 /// Holds the actual purchasable content: title, price, description, cover…
@@ -146,14 +147,8 @@ class BookDetailModel {
   bool get hasDiscount => version.hasDiscount;
   bool get isFree => freeFlag || version.isFree;
 
-  /// "Eng, Arb" style label from ['en','ar'].
-  String get languageLabel {
-    const map = {'en': 'Eng', 'ar': 'Arb', 'fr': 'Fr'};
-    if (languageOptions.isEmpty) return '-';
-    return languageOptions
-        .map((c) => map[c.toLowerCase()] ?? c.toUpperCase())
-        .join(', ');
-  }
+  /// "Arabic, English" label in the app language.
+  String get languageLabel => Helpers.languagesLabel(languageOptions);
 
   factory BookDetailModel.fromJson(Map<String, dynamic> json) {
     final rawKeywords = json['keywords'];

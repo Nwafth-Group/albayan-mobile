@@ -4,10 +4,10 @@
 // ============================================
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../utils/constants.dart';
 import '../../data/models/comment_model.dart';
+import 'package:albayan/utils/helpers.dart';
 import 'star_row.dart';
 
 class ReviewCard extends StatelessWidget {
@@ -71,7 +71,7 @@ class ReviewCard extends StatelessWidget {
             Align(
               alignment: Alignment.centerRight,
               child: Text(
-                DateFormat('MMM d, yyyy').format(comment.submittedDate!),
+                Helpers.formatDisplayDate(comment.submittedDate!),
                 style: const TextStyle(
                   fontSize: AppDimensions.fontSizeSmall,
                   color: AppColors.textLight,

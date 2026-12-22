@@ -5,12 +5,12 @@
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../utils/constants.dart';
 import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/empty_state_widget.dart';
 import '../data/models/notification_model.dart';
+import 'package:albayan/utils/helpers.dart';
 import 'widgets/notification_tile.dart';
 
 class NotificationsScreen extends StatelessWidget {
@@ -39,7 +39,7 @@ class NotificationsScreen extends StatelessWidget {
       } else if (day == yesterday) {
         label = AppStrings.yesterday.tr();
       } else {
-        label = DateFormat('MMM d, yyyy').format(day);
+        label = Helpers.formatDisplayDate(day);
       }
       grouped.putIfAbsent(label, () => []).add(n);
     }

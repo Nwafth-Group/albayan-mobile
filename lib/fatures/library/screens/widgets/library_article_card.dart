@@ -3,12 +3,13 @@
 // ============================================
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../articles/screens/widgets/star_row.dart';
 import '../../../../utils/constants.dart';
 import '../../../../utils/image_decode.dart';
 import '../../data/models/library_article_model.dart';
+import 'package:albayan/utils/helpers.dart';
+import 'package:albayan/widgets/logo_placeholder.dart';
 import 'library_delete_badge.dart';
 
 class LibraryArticleCard extends StatelessWidget {
@@ -89,7 +90,7 @@ class LibraryArticleCard extends StatelessWidget {
                       StarRow(rating: article.rate, size: 12),
                       const Spacer(),
                       Text(
-                        DateFormat('MMM d, yyyy').format(article.date),
+                        Helpers.formatDisplayDate(article.date),
                         style: const TextStyle(
                           fontSize: AppDimensions.fontSizeSmall,
                           color: AppColors.textLight,
@@ -126,12 +127,5 @@ class _Cover extends StatelessWidget {
     );
   }
 
-  Widget _ph() => Container(
-    color: AppColors.surfaceVariant,
-    child: const Icon(
-      Icons.menu_book_outlined,
-      color: AppColors.textLight,
-      size: 24,
-    ),
-  );
+  Widget _ph() => const LogoPlaceholder();
 }

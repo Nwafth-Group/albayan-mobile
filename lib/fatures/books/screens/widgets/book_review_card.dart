@@ -6,9 +6,9 @@
 import 'package:albayan/fatures/articles/screens/widgets/star_row.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../utils/constants.dart';
+import 'package:albayan/utils/helpers.dart';
 import '../../../articles/data/models/comment_model.dart';
 
 /// A single review, styled like [ReviewCard] in the articles feature but
@@ -106,7 +106,7 @@ class _BookReviewCardState extends State<BookReviewCard> {
               const Spacer(),
               if (comment.submittedDate != null)
                 Text(
-                  DateFormat('MMM d, yyyy').format(comment.submittedDate!),
+                  Helpers.formatDisplayDate(comment.submittedDate!),
                   style: const TextStyle(
                     fontSize: AppDimensions.fontSizeSmall,
                     color: AppColors.textLight,

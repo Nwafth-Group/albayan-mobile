@@ -11,6 +11,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../utils/app_navigator.dart';
+import 'package:albayan/widgets/logo_placeholder.dart';
 import '../utils/constants.dart';
 
 class DetailHero extends StatelessWidget {
@@ -337,14 +338,7 @@ class _SharpCover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final placeholder = Container(
-      color: AppColors.surfaceVariant,
-      child: const Icon(
-        Icons.menu_book_outlined,
-        color: AppColors.textLight,
-        size: 40,
-      ),
-    );
+    const placeholder = LogoPlaceholder();
     if (url == null || url!.isEmpty) return placeholder;
     return Image.network(
       url!,
