@@ -9,7 +9,6 @@ import '../models/cart_model.dart';
 import '../models/cart_payment_method.dart';
 import '../models/checkout_order_model.dart';
 import '../../../library/utils/library_events.dart';
-import '../../utils/cart_events.dart';
 
 abstract class CartRemoteDataSource {
   /// GET /reader/cart
@@ -83,11 +82,9 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
   Future<CartModel> getCart() async {
     final response = await _api.get(ApiConstants.cart);
     final data = response['data'];
-    final cart = data is Map<String, dynamic>
+    return data is Map<String, dynamic>
         ? CartModel.fromJson(data)
         : CartModel.empty;
-    CartEvents.publish(cart);
-    return cart;
   }
 
   @override
@@ -114,8 +111,6 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
     } catch (_) {
       // The item itself was added; ApiService already showed the error.
     }
-    CartEvents.notifyItemAdded();
-    CartEvents.notifyChanged();
   }
 
   @override
@@ -136,7 +131,6 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
   @override
   Future<void> removeItem(String cartItemId) async {
     await _api.delete('${ApiConstants.cartItems}/$cartItemId');
-    CartEvents.notifyChanged();
   }
 
   @override
@@ -156,7 +150,6 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
       data: {'payment_method': paymentMethod.apiValue},
     );
     final data = response['data'];
-    CartEvents.notifyChanged();
     // A non-store checkout is paid on the spot (store orders are paid on
     // verify, which notifies again).
     LibraryEvents.notifyChanged();
@@ -194,7 +187,6 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
       },
     );
     // Paid: the content is now in the library and out of the cart.
-    CartEvents.notifyChanged();
     LibraryEvents.notifyChanged();
     final order = _verifiedOrder(response['data']);
     if (order != null) return CheckoutOrderModel.fromJson(order);
@@ -225,7 +217,6 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
       },
     );
     // Paid: the content is now in the library and out of the cart.
-    CartEvents.notifyChanged();
     LibraryEvents.notifyChanged();
     final order = _verifiedOrder(response['data']);
     if (order != null) return CheckoutOrderModel.fromJson(order);

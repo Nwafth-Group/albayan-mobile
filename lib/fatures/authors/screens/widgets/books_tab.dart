@@ -17,7 +17,7 @@ class BooksTab extends StatelessWidget {
   final VoidCallback onLoadMore;
   final void Function(BookModel) onItemTap;
   final void Function(BookModel)? onFavoriteTap;
-  final void Function(BookModel)? onCartTap;
+  final void Function(BookModel)? onBuyTap;
 
   const BooksTab({
     super.key,
@@ -26,7 +26,7 @@ class BooksTab extends StatelessWidget {
     required this.onLoadMore,
     required this.onItemTap,
     this.onFavoriteTap,
-    this.onCartTap,
+    this.onBuyTap,
   });
 
   @override
@@ -55,7 +55,7 @@ class BooksTab extends StatelessWidget {
               onTap: () => onItemTap(b),
               onFavoriteTap:
                   onFavoriteTap == null ? null : () => onFavoriteTap!(b),
-              onCartTap: onCartTap == null ? null : () => onCartTap!(b),
+              onBuyTap: onBuyTap == null ? null : () => onBuyTap!(b),
             ),
           if (loadingMore)
             const Padding(

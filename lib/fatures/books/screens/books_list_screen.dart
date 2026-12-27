@@ -14,7 +14,7 @@ import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/empty_state_widget.dart';
 import '../../../widgets/loading_widget.dart';
 import '../../cart/data/models/cart_item_model.dart';
-import '../../cart/utils/add_to_cart_mixin.dart';
+import '../../cart/utils/buy_now_mixin.dart';
 import '../data/datasource/books_remote_data_source.dart';
 import 'book_screen.dart';
 import 'cubit/books_list_cubit.dart';
@@ -44,7 +44,7 @@ class _BooksListView extends StatefulWidget {
 }
 
 class _BooksListViewState extends State<_BooksListView>
-    with AddToCartStateMixin {
+    with BuyNowStateMixin {
   final _scrollController = ScrollController();
   final _searchController = TextEditingController();
 
@@ -124,7 +124,7 @@ class _BooksListViewState extends State<_BooksListView>
               scrollController: _scrollController,
               state: state,
               onRefresh: () => context.read<BooksListCubit>().refresh(),
-              onCartTap: (id) => addToCart(type: CartItemType.book, id: id),
+              onBuyTap: (id) => buyNow(type: CartItemType.book, id: id),
             );
         }
       },
@@ -136,13 +136,13 @@ class _BooksGrid extends StatelessWidget {
   final ScrollController scrollController;
   final BooksListState state;
   final Future<void> Function() onRefresh;
-  final void Function(String id) onCartTap;
+  final void Function(String id) onBuyTap;
 
   const _BooksGrid({
     required this.scrollController,
     required this.state,
     required this.onRefresh,
-    required this.onCartTap,
+    required this.onBuyTap,
   });
 
   @override
@@ -176,7 +176,7 @@ class _BooksGrid extends StatelessWidget {
                     onTap: () {
                       AppNavigator.push(BookScreen(bookId: book.id));
                     },
-                    onCartTap: () => onCartTap(book.id),
+                    onBuyTap: () => onBuyTap(book.id),
                   );
                 },
                 childCount: state.books.length,

@@ -17,7 +17,7 @@ import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/empty_state_widget.dart';
 import '../../../widgets/loading_widget.dart';
 import '../../cart/data/models/cart_item_model.dart';
-import '../../cart/utils/add_to_cart_mixin.dart';
+import '../../cart/utils/buy_now_mixin.dart';
 import '../data/datasource/articles_remote_data_source.dart';
 import 'cubit/articles_list_cubit.dart';
 
@@ -45,7 +45,7 @@ class _ArticlesListView extends StatefulWidget {
 }
 
 class _ArticlesListViewState extends State<_ArticlesListView>
-    with AddToCartStateMixin {
+    with BuyNowStateMixin {
   final _scrollController = ScrollController();
   final _searchController = TextEditingController();
 
@@ -148,8 +148,8 @@ class _ArticlesListViewState extends State<_ArticlesListView>
               scrollController: _scrollController,
               state: state,
               onRefresh: () => context.read<ArticlesListCubit>().refresh(),
-              onCartTap: (id) =>
-                  addToCart(type: CartItemType.article, id: id),
+              onBuyTap: (id) =>
+                  buyNow(type: CartItemType.article, id: id),
             );
         }
       },
@@ -161,13 +161,13 @@ class _ArticlesList extends StatelessWidget {
   final ScrollController scrollController;
   final ArticlesListState state;
   final Future<void> Function() onRefresh;
-  final void Function(String id) onCartTap;
+  final void Function(String id) onBuyTap;
 
   const _ArticlesList({
     required this.scrollController,
     required this.state,
     required this.onRefresh,
-    required this.onCartTap,
+    required this.onBuyTap,
   });
 
   @override
@@ -197,7 +197,7 @@ class _ArticlesList extends StatelessWidget {
                       onFavoriteTap: () => context
                           .read<ArticlesListCubit>()
                           .toggleFavorite(article.id),
-                      onCartTap: () => onCartTap(article.id),
+                      onBuyTap: () => onBuyTap(article.id),
                     ),
                   );
                 },

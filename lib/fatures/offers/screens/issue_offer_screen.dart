@@ -11,7 +11,7 @@ import '../../../utils/constants.dart';
 import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/custom_button.dart';
 import '../../cart/data/models/cart_item_model.dart';
-import '../../cart/utils/add_to_cart_mixin.dart';
+import '../../cart/utils/buy_now_mixin.dart';
 import '../data/models/offer_model.dart';
 import 'cubit/offer_details_cubit.dart';
 import 'widgets/offer_content_status.dart';
@@ -52,7 +52,7 @@ class _IssueOfferView extends StatefulWidget {
 }
 
 class _IssueOfferViewState extends State<_IssueOfferView>
-    with AddToCartStateMixin {
+    with BuyNowStateMixin {
   int _tab = 0; // 0 = Short Word, 1 = Issue Index
 
   @override
@@ -170,8 +170,8 @@ class _IssueOfferViewState extends State<_IssueOfferView>
                         text: AppStrings.gift.tr(),
                         isOutlined: true,
                         textColor: AppColors.primary,
-                        isLoading: isAddingGift,
-                        onPressed: () => addGiftToCart(
+                        isLoading: isBuyingGift,
+                        onPressed: () => buyAsGift(
                           type: CartItemType.issue,
                           id: offer.id,
                         ),
@@ -182,9 +182,9 @@ class _IssueOfferViewState extends State<_IssueOfferView>
                       flex: 2,
                       child: CustomButton(
                         text:
-                            '${AppStrings.addToCart.tr()} ${offerMoney(offer.newPrice)} ${AppStrings.currencySar.tr()}',
-                        isLoading: isAddingToCart,
-                        onPressed: () => addToCart(
+                            '${AppStrings.buyNow.tr()} ${offerMoney(offer.newPrice)} ${AppStrings.currencySar.tr()}',
+                        isLoading: isBuying,
+                        onPressed: () => buyNow(
                           type: CartItemType.issue,
                           id: offer.id,
                         ),

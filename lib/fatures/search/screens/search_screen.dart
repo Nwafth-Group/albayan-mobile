@@ -17,7 +17,7 @@ import '../../../widgets/custom_icon.dart';
 import '../../../widgets/empty_state_widget.dart';
 import '../../../widgets/loading_widget.dart';
 import '../../cart/data/models/cart_item_model.dart';
-import '../../cart/utils/add_to_cart_mixin.dart';
+import '../../cart/utils/buy_now_mixin.dart';
 import '../data/datasource/search_remote_data_source.dart';
 import '../data/models/search_initial_model.dart';
 import '../data/models/advanced_search_filter.dart';
@@ -47,7 +47,7 @@ class _SearchView extends StatefulWidget {
   State<_SearchView> createState() => _SearchViewState();
 }
 
-class _SearchViewState extends State<_SearchView> with AddToCartStateMixin {
+class _SearchViewState extends State<_SearchView> with BuyNowStateMixin {
   final _searchController = TextEditingController();
 
   String? _selectedKeyword;
@@ -203,8 +203,8 @@ class _SearchViewState extends State<_SearchView> with AddToCartStateMixin {
                 onFavoriteTap: () => context
                     .read<SearchInitialCubit>()
                     .toggleFavorite(article.id),
-                onCartTap: () =>
-                    addToCart(type: CartItemType.article, id: article.id),
+                onBuyTap: () =>
+                    buyNow(type: CartItemType.article, id: article.id),
               ),
             ),
       ],

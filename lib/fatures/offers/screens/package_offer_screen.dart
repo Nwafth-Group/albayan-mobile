@@ -14,7 +14,7 @@ import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/custom_button.dart';
 import '../../books/screens/book_screen.dart';
 import '../../cart/data/models/cart_item_model.dart';
-import '../../cart/utils/add_to_cart_mixin.dart';
+import '../../cart/utils/buy_now_mixin.dart';
 import '../data/models/offer_model.dart';
 import 'cubit/offer_details_cubit.dart';
 import 'widgets/offer_content_status.dart';
@@ -54,7 +54,7 @@ class _PackageOfferView extends StatefulWidget {
 }
 
 class _PackageOfferViewState extends State<_PackageOfferView>
-    with AddToCartStateMixin {
+    with BuyNowStateMixin {
   @override
   Widget build(BuildContext context) {
     final offer = widget.offer;
@@ -141,7 +141,7 @@ class _PackageOfferViewState extends State<_PackageOfferView>
                           book: book,
                           onTap: () =>
                               AppNavigator.push(BookScreen(bookId: book.id)),
-                          onCartTap: () => addToCart(
+                          onBuyTap: () => buyNow(
                             type: CartItemType.book,
                             id: book.id,
                           ),
@@ -163,8 +163,8 @@ class _PackageOfferViewState extends State<_PackageOfferView>
                         text: AppStrings.gift.tr(),
                         isOutlined: true,
                         textColor: AppColors.primary,
-                        isLoading: isAddingGift,
-                        onPressed: () => addGiftToCart(
+                        isLoading: isBuyingGift,
+                        onPressed: () => buyAsGift(
                           type: CartItemType.package,
                           id: offer.id,
                         ),
@@ -174,9 +174,9 @@ class _PackageOfferViewState extends State<_PackageOfferView>
                     Expanded(
                       flex: 2,
                       child: CustomButton(
-                        text: AppStrings.addToCart.tr(),
-                        isLoading: isAddingToCart,
-                        onPressed: () => addToCart(
+                        text: AppStrings.buyNow.tr(),
+                        isLoading: isBuying,
+                        onPressed: () => buyNow(
                           type: CartItemType.package,
                           id: offer.id,
                         ),

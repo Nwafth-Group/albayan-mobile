@@ -14,14 +14,14 @@ class BookCard extends StatelessWidget {
   final BookModel book;
   final VoidCallback? onTap;
   final VoidCallback? onFavoriteTap;
-  final VoidCallback? onCartTap;
+  final VoidCallback? onBuyTap;
 
   const BookCard({
     super.key,
     required this.book,
     this.onTap,
     this.onFavoriteTap,
-    this.onCartTap,
+    this.onBuyTap,
   });
 
   @override
@@ -67,7 +67,7 @@ class BookCard extends StatelessWidget {
                           ),
                         ),
                         if (!book.isFree && !book.isOwned)
-                          _Mini(icon: Icons.shopping_cart_outlined, onTap: onCartTap),
+                          _Mini(icon: Icons.shopping_bag_outlined, onTap: onBuyTap),
                         _Mini(
                           icon: book.isFavorite
                               ? Icons.favorite

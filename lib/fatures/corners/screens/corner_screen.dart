@@ -13,7 +13,6 @@ import '../../../utils/constants.dart';
 import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/empty_state_widget.dart';
 import '../../../widgets/promo_banner.dart';
-import '../../cart/screens/cart_screen.dart';
 import '../../notifications/screens/notifications_screen.dart';
 import '../data/datasource/corners_remote_data_source.dart';
 import 'cubit/corner_cubit.dart';
@@ -103,12 +102,6 @@ class _CornerViewState extends State<_CornerView> {
         titleFontSize: AppDimensions.fontSizeXLarge,
         titleFontWeight: FontWeight.w600,
         actions: [
-          _HeaderIcon(
-            asset: AppImages.cart,
-            fallbackIcon: Icons.shopping_cart_outlined,
-            onTap: () => AppNavigator.push(const CartScreen(showAppBar: true)),
-          ),
-          const SizedBox(width: 10),
           _HeaderIcon(
             asset: AppImages.notification,
             fallbackIcon: Icons.notifications_outlined,

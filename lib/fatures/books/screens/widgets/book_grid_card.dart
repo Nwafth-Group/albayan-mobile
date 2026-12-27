@@ -17,13 +17,13 @@ import '../../../authors/data/models/book_model.dart';
 class BookGridCard extends StatelessWidget {
   final BookModel book;
   final VoidCallback? onTap;
-  final VoidCallback? onCartTap;
+  final VoidCallback? onBuyTap;
 
   const BookGridCard({
     super.key,
     required this.book,
     this.onTap,
-    this.onCartTap,
+    this.onBuyTap,
   });
 
   @override
@@ -50,7 +50,7 @@ class BookGridCard extends StatelessWidget {
                   Positioned(
                     top: 8,
                     right: 8,
-                    child: _CartBadge(onTap: onCartTap),
+                    child: _BuyBadge(onTap: onBuyTap),
                   ),
               ],
             ),
@@ -139,9 +139,9 @@ class _PriceRow extends StatelessWidget {
   }
 }
 
-class _CartBadge extends StatelessWidget {
+class _BuyBadge extends StatelessWidget {
   final VoidCallback? onTap;
-  const _CartBadge({this.onTap});
+  const _BuyBadge({this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +157,7 @@ class _CartBadge extends StatelessWidget {
           shape: BoxShape.circle,
         ),
         child: const Icon(
-          Icons.shopping_cart_outlined,
+          Icons.shopping_bag_outlined,
           size: 16,
           color: AppColors.primary,
         ),

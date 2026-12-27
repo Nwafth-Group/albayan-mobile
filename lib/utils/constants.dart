@@ -175,6 +175,13 @@ class ApiConstants {
   static const String cartApplyCoupon = '/reader/cart/apply-coupon';
   static const String cartRemoveCoupon = '/reader/cart/remove-coupon';
   static const String cartCheckout = '/reader/cart/checkout';
+
+  // "Buy now" (one item, no cart) — docs/backend-direct-purchase.md.
+  // Live on the backend; false falls back to the cart endpoints above
+  // (emptied, one item added, checked out).
+  static const bool useDirectPurchaseApi = true;
+  static const String purchasePreview = '/reader/purchase/preview';
+  static const String purchaseCheckout = '/reader/purchase/checkout';
   static const String orders = '/reader/orders';
   static String orderInvoice(String orderId) =>
       '/reader/orders/$orderId/invoice';
@@ -611,8 +618,7 @@ class AppStrings {
       'order_payment_verifying_android';
   static const String playOrderAlreadyOwned = 'play_order_already_owned';
   static const String storeSingleItemOnly = 'store_single_item_only';
-  static const String mobileAppPaymentRequired =
-      'mobile_app_payment_required';
+  static const String mobileAppPaymentRequired = 'mobile_app_payment_required';
   static const String cartTypeBook = 'cart_type_book';
   static const String cartTypeArticle = 'cart_type_article';
   static const String cartTypeIssue = 'cart_type_issue';
@@ -874,6 +880,11 @@ class AppStrings {
   static const String login = 'login';
   static const String loginToUseFavorites = 'login_to_use_favorites';
   static const String loginToAddToCart = 'login_to_add_to_cart';
+  static const String loginToBuy = 'login_to_buy';
+  static const String confirmPurchase = 'confirm_purchase';
+  static const String confirmPurchaseDesc = 'confirm_purchase_desc';
+  static const String confirmGiftPurchase = 'confirm_gift_purchase';
+  static const String confirmGiftPurchaseDesc = 'confirm_gift_purchase_desc';
   static const String loginToUseLibrary = 'login_to_use_library';
   static const String loginToViewLibrary = 'login_to_view_library';
 

@@ -17,14 +17,14 @@ class CornerArticleCard extends StatelessWidget {
   final CornerArticleModel article;
   final VoidCallback? onTap;
   final VoidCallback? onFavoriteTap;
-  final VoidCallback? onCartTap;
+  final VoidCallback? onBuyTap;
 
   const CornerArticleCard({
     super.key,
     required this.article,
     this.onTap,
     this.onFavoriteTap,
-    this.onCartTap,
+    this.onBuyTap,
   });
 
   @override
@@ -98,17 +98,17 @@ class CornerArticleCard extends StatelessWidget {
                             ),
                             // No cart chip when the host screen doesn't
                             // sell from its list (e.g. the corner page).
-                            if (onCartTap != null &&
+                            if (onBuyTap != null &&
                                 !article.isFree &&
                                 !article.isOwned) ...[
                               _ActionChip(
-                                onTap: onCartTap,
+                                onTap: onBuyTap,
                                 child: Image.asset(
                                   AppImages.cart,
                                   width: 13,
                                   height: 13,
                                   errorBuilder: (_, __, ___) => const Icon(
-                                    Icons.shopping_cart_outlined,
+                                    Icons.shopping_bag_outlined,
                                     size: 13,
                                     color: AppColors.primary,
                                   ),

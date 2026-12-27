@@ -16,7 +16,7 @@ import '../../../widgets/custom_button.dart';
 import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/empty_state_widget.dart';
 import '../../cart/data/models/cart_item_model.dart';
-import '../../cart/utils/add_to_cart_mixin.dart';
+import '../../cart/utils/buy_now_mixin.dart';
 import '../../library/utils/add_to_library_mixin.dart';
 import '../../reader/data/models/reader_models.dart';
 import '../../reader/data/reader_local_storage.dart';
@@ -57,7 +57,7 @@ class _BookView extends StatefulWidget {
 class _BookViewState extends State<_BookView>
     with
         SingleTickerProviderStateMixin,
-        AddToCartStateMixin,
+        BuyNowStateMixin,
         AddToLibraryStateMixin {
   late final TabController _tabController;
 
@@ -161,7 +161,7 @@ class _BookViewState extends State<_BookView>
                   book: book,
                   onBuyNow: book.isFree || book.isOwned
                       ? null
-                      : () => addToCart(
+                      : () => buyNow(
                           type: CartItemType.book,
                           id: widget.bookId,
                         ),
@@ -183,8 +183,8 @@ class _BookViewState extends State<_BookView>
                       builder: (_) => BookScreen(bookId: b.id),
                     ),
                   ),
-                  onCartTap: (b) =>
-                      addToCart(type: CartItemType.book, id: b.id),
+                  onBuyTap: (b) =>
+                      buyNow(type: CartItemType.book, id: b.id),
                 ),
               ],
             ),
@@ -436,10 +436,10 @@ class _BookViewState extends State<_BookView>
                         flex: 2,
                         child: CustomButton(
                           text: book.isFree
-                              ? AppStrings.addToCart.tr()
-                              : '${AppStrings.addToCart.tr()} ${book.effectivePrice.toStringAsFixed(2)} ${AppStrings.currencySar.tr()}',
-                          isLoading: isAddingToCart,
-                          onPressed: () => addToCart(
+                              ? AppStrings.buyNow.tr()
+                              : '${AppStrings.buyNow.tr()} ${book.effectivePrice.toStringAsFixed(2)} ${AppStrings.currencySar.tr()}',
+                          isLoading: isBuying,
+                          onPressed: () => buyNow(
                             type: CartItemType.book,
                             id: bookId,
                           ),
@@ -454,8 +454,8 @@ class _BookViewState extends State<_BookView>
                       text: AppStrings.gift.tr(),
                       isOutlined: true,
                       textColor: AppColors.primary,
-                      isLoading: isAddingGift,
-                      onPressed: () => addGiftToCart(
+                      isLoading: isBuyingGift,
+                      onPressed: () => buyAsGift(
                         type: CartItemType.book,
                         id: book.id,
                       ),

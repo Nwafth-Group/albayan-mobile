@@ -14,7 +14,7 @@ import '../../../utils/share_helper.dart';
 import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/empty_state_widget.dart';
 import '../../cart/data/models/cart_item_model.dart';
-import '../../cart/utils/add_to_cart_mixin.dart';
+import '../../cart/utils/buy_now_mixin.dart';
 import '../data/datasource/authors_remote_data_source.dart';
 import '../data/models/author_details_model.dart';
 import 'cubit/author_cubit.dart';
@@ -49,7 +49,7 @@ class _AuthorView extends StatefulWidget {
 }
 
 class _AuthorViewState extends State<_AuthorView>
-    with SingleTickerProviderStateMixin, AddToCartStateMixin {
+    with SingleTickerProviderStateMixin, BuyNowStateMixin {
   late final TabController _tabController;
 
   @override
@@ -147,8 +147,8 @@ class _AuthorViewState extends State<_AuthorView>
                       builder: (_) => ArticleScreen(articleId: a.id),
                     ),
                   ),
-                  onCartTap: (a) =>
-                      addToCart(type: CartItemType.article, id: a.id),
+                  onBuyTap: (a) =>
+                      buyNow(type: CartItemType.article, id: a.id),
                 ),
                 BooksTab(
                   items: state.books,
@@ -159,8 +159,8 @@ class _AuthorViewState extends State<_AuthorView>
                   ),
                   onFavoriteTap: (b) =>
                       context.read<AuthorCubit>().toggleBookFavorite(b.id),
-                  onCartTap: (b) =>
-                      addToCart(type: CartItemType.book, id: b.id),
+                  onBuyTap: (b) =>
+                      buyNow(type: CartItemType.book, id: b.id),
                 ),
               ],
             ),

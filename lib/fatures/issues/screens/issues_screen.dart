@@ -19,7 +19,7 @@ import '../../../widgets/empty_state_widget.dart';
 import '../../../widgets/loading_widget.dart';
 import '../../../widgets/promo_banner.dart';
 import '../../cart/data/models/cart_item_model.dart';
-import '../../cart/utils/add_to_cart_mixin.dart';
+import '../../cart/utils/buy_now_mixin.dart';
 import '../data/datasource/issues_remote_data_source.dart';
 import '../data/models/issue_model.dart';
 import 'cubit/issues_cubit.dart';
@@ -51,7 +51,7 @@ class _IssuesView extends StatefulWidget {
   State<_IssuesView> createState() => _IssuesViewState();
 }
 
-class _IssuesViewState extends State<_IssuesView> with AddToCartStateMixin {
+class _IssuesViewState extends State<_IssuesView> with BuyNowStateMixin {
   final _scrollController = ScrollController();
   final _searchController = TextEditingController();
 
@@ -170,8 +170,8 @@ class _IssuesViewState extends State<_IssuesView> with AddToCartStateMixin {
               scrollController: _scrollController,
               state: state,
               onRefresh: () => context.read<IssuesCubit>().refresh(),
-              onCartTap: (issue) =>
-                  addToCart(type: CartItemType.issue, id: issue.id),
+              onBuyTap: (issue) =>
+                  buyNow(type: CartItemType.issue, id: issue.id),
             );
         }
       },
@@ -183,13 +183,13 @@ class _IssuesGrid extends StatelessWidget {
   final ScrollController scrollController;
   final IssuesState state;
   final Future<void> Function() onRefresh;
-  final void Function(IssueModel)? onCartTap;
+  final void Function(IssueModel)? onBuyTap;
 
   const _IssuesGrid({
     required this.scrollController,
     required this.state,
     required this.onRefresh,
-    this.onCartTap,
+    this.onBuyTap,
   });
 
   @override
@@ -220,7 +220,7 @@ class _IssuesGrid extends StatelessWidget {
                 onTap: () {
                   AppNavigator.push(IssueDetailsScreen(issueId: issue.id));
                 },
-                onCartTap: onCartTap == null ? null : () => onCartTap!(issue),
+                onBuyTap: onBuyTap == null ? null : () => onBuyTap!(issue),
               );
             }, childCount: state.issues.length),
           ),

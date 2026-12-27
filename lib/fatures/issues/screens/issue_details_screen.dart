@@ -22,7 +22,7 @@ import '../../../widgets/empty_state_widget.dart';
 import '../../../widgets/loading_widget.dart';
 import '../../../widgets/promo_banner.dart';
 import '../../cart/data/models/cart_item_model.dart';
-import '../../cart/utils/add_to_cart_mixin.dart';
+import '../../cart/utils/buy_now_mixin.dart';
 import '../../library/utils/add_to_library_mixin.dart';
 import '../../settings/screens/subscriptions_screen.dart';
 import '../data/datasource/issues_remote_data_source.dart';
@@ -55,7 +55,7 @@ class _DetailsView extends StatefulWidget {
 }
 
 class _DetailsViewState extends State<_DetailsView>
-    with AddToCartStateMixin, AddToLibraryStateMixin {
+    with BuyNowStateMixin, AddToLibraryStateMixin {
   int _tab = 0; // 0 = Short Word, 1 = Issue Index
 
   /// Free, bought or subscribed issue → add it to My Library (no checkout),
@@ -182,7 +182,7 @@ class _DetailsViewState extends State<_DetailsView>
                             detail.isOwned ||
                             SharedPrefHelper.getUser()?.haveSubscription == true
                         ? _toggleLibrary(detail)
-                        : addToCart(type: CartItemType.issue, id: detail.id),
+                        : buyNow(type: CartItemType.issue, id: detail.id),
                   ),
                   DetailFavoriteAction(
                     isFavorite: detail.isFavorite,
@@ -332,7 +332,7 @@ class _DetailsViewState extends State<_DetailsView>
       );
     }
 
-    final cartText = '${AppStrings.addToCart.tr()} '
+    final buyText = '${AppStrings.buyNow.tr()} '
         '${detail.price.toStringAsFixed(2)} ${AppStrings.currencySar.tr()}';
 
     return Column(
@@ -352,11 +352,11 @@ class _DetailsViewState extends State<_DetailsView>
             Expanded(
               flex: 2,
               child: CustomButton(
-                text: cartText,
+                text: buyText,
                 fontSize: AppDimensions.fontSizeMedium,
-                isLoading: isAddingToCart,
+                isLoading: isBuying,
                 onPressed: () =>
-                    addToCart(type: CartItemType.issue, id: detail.id),
+                    buyNow(type: CartItemType.issue, id: detail.id),
               ),
             ),
           ],
@@ -369,9 +369,9 @@ class _DetailsViewState extends State<_DetailsView>
                 text: AppStrings.gift.tr(),
                 backgroundColor: AppColors.surfaceVariant,
                 textColor: AppColors.primary,
-                isLoading: isAddingGift,
+                isLoading: isBuyingGift,
                 onPressed: () =>
-                    addGiftToCart(type: CartItemType.issue, id: detail.id),
+                    buyAsGift(type: CartItemType.issue, id: detail.id),
               ),
             ),
           ],

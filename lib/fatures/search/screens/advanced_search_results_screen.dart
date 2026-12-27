@@ -25,7 +25,7 @@ import '../../authors/data/models/book_model.dart';
 import '../../books/screens/book_screen.dart';
 import '../../books/screens/widgets/book_grid_card.dart';
 import '../../cart/data/models/cart_item_model.dart';
-import '../../cart/utils/add_to_cart_mixin.dart';
+import '../../cart/utils/buy_now_mixin.dart';
 import '../../corners/data/models/corner_article_model.dart';
 import '../../corners/screens/widgets/corner_article_card.dart';
 import '../../issues/screens/issue_details_screen.dart';
@@ -188,7 +188,7 @@ class _ResultsTab extends StatefulWidget {
 }
 
 class _ResultsTabState extends State<_ResultsTab>
-    with AutomaticKeepAliveClientMixin, AddToCartStateMixin {
+    with AutomaticKeepAliveClientMixin, BuyNowStateMixin {
   final _scrollController = ScrollController();
 
   @override
@@ -290,8 +290,8 @@ class _ResultsTabState extends State<_ResultsTab>
           onTap: () => AppNavigator.push(ArticleScreen(articleId: item.id)),
           onFavoriteTap: () =>
               context.read<SearchResultsCubit>().toggleFavorite(item),
-          onCartTap: () =>
-              addToCart(type: CartItemType.article, id: item.id),
+          onBuyTap: () =>
+              buyNow(type: CartItemType.article, id: item.id),
         );
       },
     );
@@ -325,16 +325,16 @@ class _ResultsTabState extends State<_ResultsTab>
                     book: _toBook(item),
                     onTap: () =>
                         AppNavigator.push(BookScreen(bookId: item.id)),
-                    onCartTap: () =>
-                        addToCart(type: CartItemType.book, id: item.id),
+                    onBuyTap: () =>
+                        buyNow(type: CartItemType.book, id: item.id),
                   );
                 }
                 return _IssueResultCard(
                   item: item,
                   onTap: () =>
                       AppNavigator.push(IssueDetailsScreen(issueId: item.id)),
-                  onCartTap: () =>
-                      addToCart(type: CartItemType.issue, id: item.id),
+                  onBuyTap: () =>
+                      buyNow(type: CartItemType.issue, id: item.id),
                 );
               },
               childCount: state.items.length,
@@ -408,9 +408,9 @@ class _LoadMoreSpinner extends StatelessWidget {
 class _IssueResultCard extends StatelessWidget {
   final SearchResultItemModel item;
   final VoidCallback? onTap;
-  final VoidCallback? onCartTap;
+  final VoidCallback? onBuyTap;
 
-  const _IssueResultCard({required this.item, this.onTap, this.onCartTap});
+  const _IssueResultCard({required this.item, this.onTap, this.onBuyTap});
 
   @override
   Widget build(BuildContext context) {
@@ -440,7 +440,7 @@ class _IssueResultCard extends StatelessWidget {
                     Positioned(
                       top: 8,
                       right: 8,
-                      child: _CartBadge(onTap: onCartTap),
+                      child: _BuyBadge(onTap: onBuyTap),
                     ),
                 ],
               ),
@@ -503,9 +503,9 @@ class _IssueResultCard extends StatelessWidget {
   }
 }
 
-class _CartBadge extends StatelessWidget {
+class _BuyBadge extends StatelessWidget {
   final VoidCallback? onTap;
-  const _CartBadge({this.onTap});
+  const _BuyBadge({this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -521,7 +521,7 @@ class _CartBadge extends StatelessWidget {
           shape: BoxShape.circle,
         ),
         child: const Icon(
-          Icons.shopping_cart_outlined,
+          Icons.shopping_bag_outlined,
           size: 16,
           color: AppColors.primary,
         ),

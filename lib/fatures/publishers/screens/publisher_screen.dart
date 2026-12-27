@@ -16,7 +16,7 @@ import '../../../utils/share_helper.dart';
 import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/empty_state_widget.dart';
 import '../../cart/data/models/cart_item_model.dart';
-import '../../cart/utils/add_to_cart_mixin.dart';
+import '../../cart/utils/buy_now_mixin.dart';
 import '../data/datasource/publishers_remote_data_source.dart';
 import '../data/models/publisher_detail_model.dart';
 import 'cubit/publisher_cubit.dart';
@@ -46,7 +46,7 @@ class _PublisherView extends StatefulWidget {
 }
 
 class _PublisherViewState extends State<_PublisherView>
-    with AddToCartStateMixin {
+    with BuyNowStateMixin {
   final _scrollController = ScrollController();
   final _relatedBooksKey = GlobalKey();
 
@@ -247,8 +247,8 @@ class _PublisherViewState extends State<_PublisherView>
             return BookGridCard(
               book: book,
               onTap: () => AppNavigator.push(BookScreen(bookId: book.id)),
-              onCartTap: () =>
-                  addToCart(type: CartItemType.book, id: book.id),
+              onBuyTap: () =>
+                  buyNow(type: CartItemType.book, id: book.id),
             );
           },
           childCount: state.books.length,

@@ -17,7 +17,7 @@ import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/empty_state_widget.dart';
 import '../../../widgets/web_view_screen.dart';
 import '../../cart/data/models/cart_item_model.dart';
-import '../../cart/utils/add_to_cart_mixin.dart';
+import '../../cart/utils/buy_now_mixin.dart';
 import '../../library/utils/add_to_library_mixin.dart';
 import '../data/datasource/articles_remote_data_source.dart';
 import 'cubit/article_cubit.dart';
@@ -54,7 +54,7 @@ class _ArticleView extends StatefulWidget {
 class _ArticleViewState extends State<_ArticleView>
     with
         SingleTickerProviderStateMixin,
-        AddToCartStateMixin,
+        BuyNowStateMixin,
         AddToLibraryStateMixin {
   /// Height of the cream sheet's rounded top that overlaps the hero.
   static const _sheetRadius = 28.0;
@@ -165,8 +165,8 @@ class _ArticleViewState extends State<_ArticleView>
                       builder: (_) => ArticleScreen(articleId: a.id),
                     ),
                   ),
-                  onCartTap: (a) =>
-                      addToCart(type: CartItemType.article, id: a.id),
+                  onBuyTap: (a) =>
+                      buyNow(type: CartItemType.article, id: a.id),
                 ),
               ],
             ),
@@ -375,8 +375,8 @@ class _ArticleViewState extends State<_ArticleView>
                       text: AppStrings.gift.tr(),
                       isOutlined: true,
                       textColor: AppColors.primary,
-                      isLoading: isAddingGift,
-                      onPressed: () => addGiftToCart(
+                      isLoading: isBuyingGift,
+                      onPressed: () => buyAsGift(
                         type: CartItemType.article,
                         id: article.id,
                       ),
@@ -387,11 +387,11 @@ class _ArticleViewState extends State<_ArticleView>
                     flex: 2,
                     child: CustomButton(
                       text: article.isFree
-                          ? AppStrings.addToCart.tr()
-                          : '${AppStrings.addToCart.tr()} ${article.effectivePrice.toStringAsFixed(2)} ${AppStrings.currencySar.tr()}',
-                      isLoading: isAddingToCart,
+                          ? AppStrings.buyNow.tr()
+                          : '${AppStrings.buyNow.tr()} ${article.effectivePrice.toStringAsFixed(2)} ${AppStrings.currencySar.tr()}',
+                      isLoading: isBuying,
                       onPressed: () =>
-                          addToCart(type: CartItemType.article, id: article.id),
+                          buyNow(type: CartItemType.article, id: article.id),
                     ),
                   ),
                 ],

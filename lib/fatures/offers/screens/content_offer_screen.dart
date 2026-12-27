@@ -15,7 +15,7 @@ import '../../articles/screens/article_screen.dart';
 import '../../articles/screens/widgets/star_row.dart';
 import '../../books/screens/book_screen.dart';
 import '../../cart/data/models/cart_item_model.dart';
-import '../../cart/utils/add_to_cart_mixin.dart';
+import '../../cart/utils/buy_now_mixin.dart';
 import '../data/models/offer_model.dart';
 import 'cubit/offer_details_cubit.dart';
 import 'widgets/offer_content_status.dart';
@@ -60,7 +60,7 @@ class _ContentOfferView extends StatefulWidget {
 }
 
 class _ContentOfferViewState extends State<_ContentOfferView>
-    with AddToCartStateMixin {
+    with BuyNowStateMixin {
   @override
   Widget build(BuildContext context) {
     final offer = widget.offer;
@@ -248,8 +248,8 @@ class _ContentOfferViewState extends State<_ContentOfferView>
                         text: AppStrings.gift.tr(),
                         isOutlined: true,
                         textColor: AppColors.primary,
-                        isLoading: isAddingGift,
-                        onPressed: () => addGiftToCart(
+                        isLoading: isBuyingGift,
+                        onPressed: () => buyAsGift(
                           type: isBook
                               ? CartItemType.book
                               : CartItemType.article,
@@ -262,9 +262,9 @@ class _ContentOfferViewState extends State<_ContentOfferView>
                       flex: 2,
                       child: CustomButton(
                         text:
-                            '${AppStrings.addToCart.tr()} ${offerMoney(offer.newPrice)} ${AppStrings.currencySar.tr()}',
-                        isLoading: isAddingToCart,
-                        onPressed: () => addToCart(
+                            '${AppStrings.buyNow.tr()} ${offerMoney(offer.newPrice)} ${AppStrings.currencySar.tr()}',
+                        isLoading: isBuying,
+                        onPressed: () => buyNow(
                           type: isBook
                               ? CartItemType.book
                               : CartItemType.article,

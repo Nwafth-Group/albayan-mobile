@@ -16,7 +16,7 @@ class SimilarTab extends StatelessWidget {
   final bool loadingMore;
   final VoidCallback onLoadMore;
   final void Function(CornerArticleModel) onItemTap;
-  final void Function(CornerArticleModel)? onCartTap;
+  final void Function(CornerArticleModel)? onBuyTap;
 
   const SimilarTab({
     super.key,
@@ -24,7 +24,7 @@ class SimilarTab extends StatelessWidget {
     required this.loadingMore,
     required this.onLoadMore,
     required this.onItemTap,
-    this.onCartTap,
+    this.onBuyTap,
   });
 
   @override
@@ -55,7 +55,7 @@ class SimilarTab extends StatelessWidget {
             SimilarArticleCard(
               article: a,
               onTap: () => onItemTap(a),
-              onCartTap: onCartTap == null ? null : () => onCartTap!(a),
+              onBuyTap: onBuyTap == null ? null : () => onBuyTap!(a),
             ),
           if (loadingMore)
             const Padding(

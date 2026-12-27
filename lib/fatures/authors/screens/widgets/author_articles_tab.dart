@@ -20,7 +20,7 @@ class AuthorArticlesTab extends StatelessWidget {
   final ValueChanged<int> onYearSelected;
   final VoidCallback onLoadMore;
   final void Function(CornerArticleModel) onItemTap;
-  final void Function(CornerArticleModel)? onCartTap;
+  final void Function(CornerArticleModel)? onBuyTap;
 
   const AuthorArticlesTab({
     super.key,
@@ -31,7 +31,7 @@ class AuthorArticlesTab extends StatelessWidget {
     required this.onYearSelected,
     required this.onLoadMore,
     required this.onItemTap,
-    this.onCartTap,
+    this.onBuyTap,
   });
 
   @override
@@ -67,7 +67,7 @@ class AuthorArticlesTab extends StatelessWidget {
                   CornerArticleCard(
                     article: a,
                     onTap: () => onItemTap(a),
-                    onCartTap: onCartTap == null ? null : () => onCartTap!(a),
+                    onBuyTap: onBuyTap == null ? null : () => onBuyTap!(a),
                   ),
                 if (loadingMore)
                   const Padding(

@@ -14,12 +14,12 @@ import 'star_row.dart';
 class SimilarArticleCard extends StatelessWidget {
   final CornerArticleModel article;
   final VoidCallback? onTap;
-  final VoidCallback? onCartTap;
+  final VoidCallback? onBuyTap;
   const SimilarArticleCard({
     super.key,
     required this.article,
     this.onTap,
-    this.onCartTap,
+    this.onBuyTap,
   });
 
   @override
@@ -51,7 +51,7 @@ class SimilarArticleCard extends StatelessWidget {
                       Positioned(
                         top: 3,
                         right: 3,
-                        child: _CartBadge(onTap: onCartTap),
+                        child: _BuyBadge(onTap: onBuyTap),
                       ),
                   ],
                 ),
@@ -110,9 +110,9 @@ class SimilarArticleCard extends StatelessWidget {
   }
 }
 
-class _CartBadge extends StatelessWidget {
+class _BuyBadge extends StatelessWidget {
   final VoidCallback? onTap;
-  const _CartBadge({this.onTap});
+  const _BuyBadge({this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -128,7 +128,7 @@ class _CartBadge extends StatelessWidget {
           shape: BoxShape.circle,
         ),
         child: const Icon(
-          Icons.shopping_cart_outlined,
+          Icons.shopping_bag_outlined,
           size: 12,
           color: AppColors.primary,
         ),

@@ -18,14 +18,14 @@ class FavoriteItemCard extends StatelessWidget {
   final FavoriteItemModel item;
   final VoidCallback? onTap;
   final VoidCallback? onUnfavorite;
-  final VoidCallback? onCartTap;
+  final VoidCallback? onBuyTap;
 
   const FavoriteItemCard({
     super.key,
     required this.item,
     this.onTap,
     this.onUnfavorite,
-    this.onCartTap,
+    this.onBuyTap,
   });
 
   String get _typeLabel {
@@ -110,7 +110,7 @@ class FavoriteItemCard extends StatelessWidget {
                             ),
                             if (!item.isFree && !item.isOwned) ...[
                               InkWell(
-                                onTap: onCartTap,
+                                onTap: onBuyTap,
                                 customBorder: const CircleBorder(),
                                 child: Container(
                                   width: 22,
@@ -121,7 +121,7 @@ class FavoriteItemCard extends StatelessWidget {
                                     shape: BoxShape.circle,
                                   ),
                                   child: const Icon(
-                                    Icons.shopping_cart_outlined,
+                                    Icons.shopping_bag_outlined,
                                     size: 13,
                                     color: AppColors.primary,
                                   ),

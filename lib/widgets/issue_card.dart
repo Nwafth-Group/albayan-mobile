@@ -13,13 +13,13 @@ import '../fatures/issues/data/models/issue_model.dart';
 class IssueCard extends StatelessWidget {
   final IssueModel issue;
   final VoidCallback? onTap;
-  final VoidCallback? onCartTap;
+  final VoidCallback? onBuyTap;
 
   const IssueCard({
     super.key,
     required this.issue,
     this.onTap,
-    this.onCartTap,
+    this.onBuyTap,
   });
 
   String get _dateText {
@@ -53,7 +53,7 @@ class IssueCard extends StatelessWidget {
                     Positioned(
                       top: 8,
                       right: 8,
-                      child: _CartBadge(onTap: onCartTap),
+                      child: _BuyBadge(onTap: onBuyTap),
                     ),
                 ],
               ),
@@ -134,9 +134,9 @@ class IssueCard extends StatelessWidget {
   }
 }
 
-class _CartBadge extends StatelessWidget {
+class _BuyBadge extends StatelessWidget {
   final VoidCallback? onTap;
-  const _CartBadge({this.onTap});
+  const _BuyBadge({this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +152,7 @@ class _CartBadge extends StatelessWidget {
           shape: BoxShape.circle,
         ),
         child: const Icon(
-          Icons.shopping_cart_outlined,
+          Icons.shopping_bag_outlined,
           size: 16,
           color: AppColors.primary,
         ),

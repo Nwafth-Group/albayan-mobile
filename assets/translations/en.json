@@ -612,5 +612,10 @@
   "auto_renew_cancelled": "Auto-renewal has been cancelled.",
   "mobile_app_payment_required": "Orders placed from the app must be paid through the App Store or Google Play. Please update the app and try again.",
   "login_to_add_to_cart": "Log in to add items to your cart.",
+  "login_to_buy": "Log in to buy this item.",
+  "confirm_purchase": "Confirm Purchase",
+  "confirm_purchase_desc": "This item will be bought right away and added to your library once the payment is complete.",
+  "confirm_gift_purchase": "Buy as a Gift",
+  "confirm_gift_purchase_desc": "This item will be bought as a gift. You'll get a gift code to share once the payment is complete.",
   "login_to_use_library": "Log in to save items to your library."
 }

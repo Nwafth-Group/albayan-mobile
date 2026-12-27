@@ -19,7 +19,7 @@ import '../../articles/screens/article_screen.dart';
 import '../../auth/screens/login_screen.dart';
 import '../../books/screens/book_screen.dart';
 import '../../cart/data/models/cart_item_model.dart';
-import '../../cart/utils/add_to_cart_mixin.dart';
+import '../../cart/utils/buy_now_mixin.dart';
 import '../../issues/screens/issue_details_screen.dart';
 import '../data/datasource/favorites_remote_data_source.dart';
 import '../data/models/favorite_item_model.dart';
@@ -59,7 +59,7 @@ class _FavoritesView extends StatefulWidget {
 }
 
 class _FavoritesViewState extends State<_FavoritesView>
-    with AddToCartStateMixin {
+    with BuyNowStateMixin {
   final _scrollController = ScrollController();
 
   @override
@@ -183,7 +183,7 @@ class _FavoritesViewState extends State<_FavoritesView>
                     item: item,
                     onTap: () => _open(item),
                     onUnfavorite: () => cubit.unfavorite(item),
-                    onCartTap: () => addToCart(
+                    onBuyTap: () => buyNow(
                       type: _cartType(item.type),
                       id: item.itemId,
                     ),

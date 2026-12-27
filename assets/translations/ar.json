@@ -612,5 +612,10 @@
   "auto_renew_cancelled": "تم إلغاء التجديد التلقائي.",
   "mobile_app_payment_required": "يجب دفع الطلبات من التطبيق عبر App Store أو Google Play. يرجى تحديث التطبيق والمحاولة مرة أخرى.",
   "login_to_add_to_cart": "سجّل الدخول لإضافة العناصر إلى سلتك.",
+  "login_to_buy": "سجّل الدخول لشراء هذا المحتوى.",
+  "confirm_purchase": "تأكيد الشراء",
+  "confirm_purchase_desc": "سيتم شراء هذا المحتوى مباشرة وإضافته إلى مكتبتك فور إتمام الدفع.",
+  "confirm_gift_purchase": "شراء كهدية",
+  "confirm_gift_purchase_desc": "سيتم شراء هذا المحتوى كهدية، وستحصل على كود هدية لمشاركته فور إتمام الدفع.",
   "login_to_use_library": "سجّل الدخول لحفظ العناصر في مكتبتك."
 }

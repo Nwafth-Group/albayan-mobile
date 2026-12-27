@@ -2,11 +2,6 @@
 // FILE: lib/fatures/main/screens/main_screen.dart
 // ============================================
 
-import 'dart:async';
-
-import 'package:albayan/fatures/cart/data/models/cart_model.dart';
-import 'package:albayan/fatures/cart/screens/cart_screen.dart';
-import 'package:albayan/fatures/cart/utils/cart_events.dart';
 import 'package:albayan/fatures/home/screens/home_screen.dart';
 import 'package:albayan/fatures/library/screens/library_screen.dart';
 import 'package:albayan/fatures/search/screens/search_screen.dart';
@@ -27,31 +22,17 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   late int _selectedIndex;
 
-  int _cartItemCount = 0;
-  StreamSubscription<CartModel>? _cartSub;
-
   @override
   void initState() {
     super.initState();
     _selectedIndex = widget.initialIndex;
-    // The Cart tab (always alive in the IndexedStack) fetches the cart on
-    // start and after every change; the badge just follows those results.
-    _cartSub = CartEvents.carts.listen((cart) {
-      if (mounted) setState(() => _cartItemCount = cart.itemsCount);
-    });
-  }
-
-  @override
-  void dispose() {
-    _cartSub?.cancel();
-    super.dispose();
   }
 
   late final List<Widget> _screens = [
     const HomeScreen(),
     const LibraryScreen(),
+    // No Cart tab: items are bought one at a time ("Buy now").
     const SearchScreen(),
-    const CartScreen(),
     // The Settings tab's back arrow returns to Home.
     SettingsScreen(onBack: () => _onTabTapped(0)),
   ];
@@ -78,7 +59,6 @@ class _MainScreenState extends State<MainScreen> {
         bottomNavigationBar: MainBottomNavBar(
           selectedIndex: _selectedIndex,
           onTap: _onTabTapped,
-          cartBadgeCount: _cartItemCount,
         ),
       ),
     );

@@ -16,7 +16,7 @@ class RelatedTab extends StatelessWidget {
   final bool loadingMore;
   final VoidCallback onLoadMore;
   final void Function(BookModel) onItemTap;
-  final void Function(BookModel)? onCartTap;
+  final void Function(BookModel)? onBuyTap;
 
   const RelatedTab({
     super.key,
@@ -24,7 +24,7 @@ class RelatedTab extends StatelessWidget {
     required this.loadingMore,
     required this.onLoadMore,
     required this.onItemTap,
-    this.onCartTap,
+    this.onBuyTap,
   });
 
   @override
@@ -74,7 +74,7 @@ class RelatedTab extends StatelessWidget {
           return BookGridCard(
             book: book,
             onTap: () => onItemTap(book),
-            onCartTap: onCartTap == null ? null : () => onCartTap!(book),
+            onBuyTap: onBuyTap == null ? null : () => onBuyTap!(book),
           );
         },
       ),

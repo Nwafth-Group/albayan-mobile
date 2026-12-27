@@ -27,7 +27,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../cart/data/models/cart_item_model.dart';
-import '../../cart/utils/add_to_cart_mixin.dart';
+import '../../cart/utils/buy_now_mixin.dart';
 import '../data/datasource/home_remote_data_source.dart';
 import '../data/models/home_section_model.dart';
 import 'package:albayan/utils/helpers.dart';
@@ -206,7 +206,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with AddToCartStateMixin {
+class _HomeScreenState extends State<HomeScreen> with BuyNowStateMixin {
   // ── Profile ────────────────────────────────────────────────────
   UserModel? _user;
   late final AuthCubit _authCubit;
@@ -853,8 +853,8 @@ class _HomeScreenState extends State<HomeScreen> with AddToCartStateMixin {
           final item = issues[i];
           return _IssueCard(
             item: item,
-            onCartTap: item.isPurchasable
-                ? () => addToCart(type: CartItemType.issue, id: item.id)
+            onBuyTap: item.isPurchasable
+                ? () => buyNow(type: CartItemType.issue, id: item.id)
                 : null,
           );
         },
@@ -869,8 +869,8 @@ class _HomeScreenState extends State<HomeScreen> with AddToCartStateMixin {
           .map(
             (a) => _ArticleRow(
               article: a,
-              onCartTap: a.isPurchasable
-                  ? () => addToCart(type: CartItemType.article, id: a.id)
+              onBuyTap: a.isPurchasable
+                  ? () => buyNow(type: CartItemType.article, id: a.id)
                   : null,
             ),
           )
@@ -909,8 +909,8 @@ class _HomeScreenState extends State<HomeScreen> with AddToCartStateMixin {
           final book = books[i];
           return _BookCard(
             book: book,
-            onCartTap: book.isPurchasable
-                ? () => addToCart(type: CartItemType.book, id: book.id)
+            onBuyTap: book.isPurchasable
+                ? () => buyNow(type: CartItemType.book, id: book.id)
                 : null,
           );
         },
@@ -939,8 +939,8 @@ class _HomeScreenState extends State<HomeScreen> with AddToCartStateMixin {
           final book = books[i];
           return _RecommendationCard(
             book: book,
-            onCartTap: book.isPurchasable
-                ? () => addToCart(type: CartItemType.book, id: book.id)
+            onBuyTap: book.isPurchasable
+                ? () => buyNow(type: CartItemType.book, id: book.id)
                 : null,
           );
         },
@@ -955,8 +955,8 @@ class _HomeScreenState extends State<HomeScreen> with AddToCartStateMixin {
 
 class _IssueCard extends StatelessWidget {
   final IssueModel item;
-  final VoidCallback? onCartTap;
-  const _IssueCard({required this.item, this.onCartTap});
+  final VoidCallback? onBuyTap;
+  const _IssueCard({required this.item, this.onBuyTap});
 
   @override
   Widget build(BuildContext context) {
@@ -988,7 +988,7 @@ class _IssueCard extends StatelessWidget {
                       Positioned(
                         top: 8,
                         right: 8,
-                        child: _CartBadge(onTap: onCartTap),
+                        child: _BuyBadge(onTap: onBuyTap),
                       ),
                   ],
                 ),
@@ -1025,8 +1025,8 @@ class _IssueCard extends StatelessWidget {
 
 class _ArticleRow extends StatelessWidget {
   final ArticleModel article;
-  final VoidCallback? onCartTap;
-  const _ArticleRow({required this.article, this.onCartTap});
+  final VoidCallback? onBuyTap;
+  const _ArticleRow({required this.article, this.onBuyTap});
 
   @override
   Widget build(BuildContext context) {
@@ -1063,7 +1063,7 @@ class _ArticleRow extends StatelessWidget {
                       Positioned(
                         top: 6,
                         right: 6,
-                        child: _CartBadge(onTap: onCartTap, size: 24),
+                        child: _BuyBadge(onTap: onBuyTap, size: 24),
                       ),
                   ],
                 ),
@@ -1199,8 +1199,8 @@ class _AuthorChip extends StatelessWidget {
 
 class _BookCard extends StatelessWidget {
   final BookModel book;
-  final VoidCallback? onCartTap;
-  const _BookCard({required this.book, this.onCartTap});
+  final VoidCallback? onBuyTap;
+  const _BookCard({required this.book, this.onBuyTap});
 
   @override
   Widget build(BuildContext context) {
@@ -1232,7 +1232,7 @@ class _BookCard extends StatelessWidget {
                       Positioned(
                         top: 8,
                         right: 8,
-                        child: _CartBadge(onTap: onCartTap),
+                        child: _BuyBadge(onTap: onBuyTap),
                       ),
                   ],
                 ),
@@ -1352,8 +1352,8 @@ class _NewsCard extends StatelessWidget {
 
 class _RecommendationCard extends StatelessWidget {
   final BookModel book;
-  final VoidCallback? onCartTap;
-  const _RecommendationCard({required this.book, this.onCartTap});
+  final VoidCallback? onBuyTap;
+  const _RecommendationCard({required this.book, this.onBuyTap});
 
   @override
   Widget build(BuildContext context) {
@@ -1385,7 +1385,7 @@ class _RecommendationCard extends StatelessWidget {
                       Positioned(
                         top: 8,
                         right: 8,
-                        child: _CartBadge(onTap: onCartTap),
+                        child: _BuyBadge(onTap: onBuyTap),
                       ),
                   ],
                 ),
@@ -1461,10 +1461,10 @@ class _HeaderIconButton extends StatelessWidget {
 // CART BADGE (corner "add to cart" button over a cover image)
 // ============================================
 
-class _CartBadge extends StatelessWidget {
+class _BuyBadge extends StatelessWidget {
   final VoidCallback? onTap;
   final double size;
-  const _CartBadge({this.onTap, this.size = 30});
+  const _BuyBadge({this.onTap, this.size = 30});
 
   @override
   Widget build(BuildContext context) {
@@ -1480,7 +1480,7 @@ class _CartBadge extends StatelessWidget {
           shape: BoxShape.circle,
         ),
         child: Icon(
-          Icons.shopping_cart_outlined,
+          Icons.shopping_bag_outlined,
           size: size * 0.53,
           color: AppColors.primary,
         ),
