@@ -30,6 +30,14 @@
           }
         },
         {
+          "client_id": "842051961964-vv0p8vp0qvpkg8803dagp1jcafbvr29n.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.albayan.digitalmagazine",
+            "certificate_hash": "0c7707ece0644b18226ea437ec2121185c715d2a"
+          }
+        },
+        {
           "client_id": "842051961964-ss054l47e13g9tu2tql9rs52l45li3jn.apps.googleusercontent.com",
           "client_type": 3
         }

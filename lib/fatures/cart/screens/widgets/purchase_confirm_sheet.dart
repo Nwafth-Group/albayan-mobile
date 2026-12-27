@@ -25,6 +25,7 @@ import '../../data/models/cart_item_model.dart';
 import '../../data/models/cart_model.dart';
 import '../../data/models/cart_payment_method.dart';
 import '../../data/models/checkout_order_model.dart';
+import '../../utils/cart_format.dart';
 import '../payment_success_screen.dart';
 import 'cart_item_card.dart';
 import 'order_summary_card.dart';
@@ -111,7 +112,13 @@ class _PurchaseConfirmSheetState extends State<_PurchaseConfirmSheet> {
     final label =
         (_isIOS ? AppStrings.payWithAppStore : AppStrings.payWithGooglePlay)
             .tr();
-    final price = _storeProduct?.price;
+    // The store's localized price once loaded; until then (or if the
+    // product can't be loaded) the backend's total.
+    final price =
+        _storeProduct?.price ??
+        (_summary.totalAmount > 0
+            ? cartMoney(_summary.totalAmount, _summary.currency)
+            : null);
     return price == null ? label : '$label · $price';
   }
 

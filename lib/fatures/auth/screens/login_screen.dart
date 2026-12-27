@@ -212,10 +212,12 @@ class _LoginBodyState extends State<_LoginBody>
 
                   // Login button
                   BlocBuilder<AuthCubit, AuthState>(
-                    buildWhen: (_, s) =>
-                    s is LoginLoading ||
-                        s is LoginSuccess ||
-                        s is LoginError,
+                    // Rebuild whenever the loading flag flips, whatever the
+                    // next state is — e.g. `LoginOtpRequired` (mobile login)
+                    // must stop the spinner too, or the button stays stuck
+                    // loading when the user comes back from the OTP screen.
+                    buildWhen: (prev, s) =>
+                        (prev is LoginLoading) != (s is LoginLoading),
                     builder: (context, state) => SizedBox(
                       width: double.infinity,
                       height: 48,
@@ -235,13 +237,11 @@ class _LoginBodyState extends State<_LoginBody>
 
                   // Social buttons
                   BlocBuilder<AuthCubit, AuthState>(
-                    buildWhen: (_, s) =>
-                        s is GoogleLoginLoading ||
-                        s is GoogleLoginCancelled ||
-                        s is AppleLoginLoading ||
-                        s is AppleLoginCancelled ||
-                        s is LoginSuccess ||
-                        s is LoginError,
+                    // Same idea as the login button: rebuild whenever either
+                    // spinner flips, whatever state ends it.
+                    buildWhen: (prev, s) =>
+                        (prev is GoogleLoginLoading) != (s is GoogleLoginLoading) ||
+                        (prev is AppleLoginLoading) != (s is AppleLoginLoading),
                     builder: (context, state) {
                       final isGoogleLoading = state is GoogleLoginLoading;
                       final isAppleLoading = state is AppleLoginLoading;

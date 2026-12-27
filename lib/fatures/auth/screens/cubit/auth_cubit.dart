@@ -12,6 +12,7 @@ import 'package:albayan/utils/apple_auth_helper.dart';
 import 'package:albayan/utils/auth_error_mapper.dart';
 import 'package:albayan/utils/google_auth_helper.dart';
 import 'package:albayan/utils/shared_pref_helper.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'auth_state.dart';
 import '../../../../utils/safe_emit.dart';
@@ -72,7 +73,11 @@ class AuthCubit extends Cubit<AuthState>
       await _handleAuthResponse(response);
     } on GoogleSignInCancelledException {
       emit(const GoogleLoginCancelled());
-    } catch (e) {
+    } catch (e, st) {
+      // The user only sees a generic message; keep the real cause in the
+      // device log (visible in release via `adb logcat | grep GoogleSignIn`),
+      // e.g. a DEVELOPER_ERROR when the signing SHA-1 isn't in Firebase.
+      debugPrint('GoogleSignIn failed: $e\n$st');
       emit(LoginError(AuthErrorMapper.message(e)));
     }
   }

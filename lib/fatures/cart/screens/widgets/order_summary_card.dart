@@ -50,12 +50,16 @@ class OrderSummaryCard extends StatelessWidget {
             summary.offerDiscount,
             currency,
           ),
-          const SizedBox(height: AppDimensions.paddingSmall),
-          _discountRow(
-            AppStrings.promoCode.tr(),
-            summary.couponDiscount,
-            currency,
-          ),
+          // Coupons went away with the cart; only shown if the backend
+          // ever still applies one.
+          if (summary.couponDiscount > 0) ...[
+            const SizedBox(height: AppDimensions.paddingSmall),
+            _discountRow(
+              AppStrings.promoCode.tr(),
+              summary.couponDiscount,
+              currency,
+            ),
+          ],
           const SizedBox(height: AppDimensions.paddingSmall),
           _row(taxLabel, cartMoney(summary.taxAmount, currency)),
           const SizedBox(height: AppDimensions.paddingMedium),
